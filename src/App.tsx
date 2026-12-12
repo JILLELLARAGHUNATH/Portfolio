@@ -41,16 +41,12 @@ function App() {
   return (
     <div className="portfolio-shell min-h-screen overflow-hidden" data-theme={theme}>
       <ScrollProgress progress={progress}/><AmbientBackground/><CustomCursor/>
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
       <Header theme={theme} onToggleTheme={()=>setTheme(v=>v==='dark'?'light':'dark')}/>
       <main id="main">
         <Hero />
         <About />
         <Experience />
         <Projects />
-        <GitHubInsights />
         <Achievements />
         <Skills />
         <Education />
@@ -76,14 +72,6 @@ function TypingLine() {
  const [index,setIndex]=useState(0); const [text,setText]=useState('');
  useEffect(()=>{let n=0;let deleting=false;const timer=window.setInterval(()=>{const role=roles[index];if(!deleting){n++;setText(role.slice(0,n));if(n>=role.length)deleting=true}else{n--;setText(role.slice(0,n));if(n<=0){deleting=false;setIndex(v=>(v+1)%roles.length)}}},deleting?55:95);return()=>window.clearInterval(timer)},[index,roles]);
  return <>{text}<span className="typing-caret">|</span></>;
-}
-function GitHubInsights() {
- const [profile,setProfile]=useState<{public_repos:number;followers:number}|null>(null);
- const [stars,setStars]=useState<number|null>(null);
- const [events,setEvents]=useState<Array<{type:string;repo:{name:string};created_at:string}>>([]);
- const [status,setStatus]=useState('loading');
- useEffect(()=>{let active=true;const load=async()=>{try{const [a,b,c]=await Promise.all([fetch('https://api.github.com/users/JILLELLARAGHUNATH'),fetch('https://api.github.com/users/JILLELLARAGHUNATH/repos?per_page=100&sort=updated'),fetch('https://api.github.com/users/JILLELLARAGHUNATH/events/public?per_page=5')]);if(!a.ok||!b.ok||!c.ok)throw Error('GitHub API unavailable');const p=await a.json() as {public_repos:number;followers:number};const repos=await b.json() as Array<{stargazers_count:number}>;const ev=await c.json() as Array<{type:string;repo:{name:string};created_at:string}>;if(!active)return;setProfile(p);setStars(repos.reduce((sum,r)=>sum+r.stargazers_count,0));setEvents(ev);setStatus('ready')}catch{if(active)setStatus('unavailable')}};void load();return()=>{active=false}},[]);
- return <section className="section section-dark github-section" id="github"><div className="container mx-auto max-w-6xl px-5 sm:px-8"><SectionHeading id="github-title" label="Open source" title="Building in public." description="A live snapshot of my public GitHub profile and recent activity."/><div className="github-layout"><div className="github-stats">{[{label:'Public repositories',value:profile?.public_repos??'—'},{label:'GitHub stars',value:stars??'—'},{label:'Followers',value:profile?.followers??'—'}].map(item=><div className="github-stat" key={item.label}><strong>{item.value}</strong><span>{item.label}</span></div>)}</div><div className="github-activity"><div className="github-activity-heading"><Activity size={18}/><strong>Recent GitHub activity</strong><a href="https://github.com/JILLELLARAGHUNATH" target="_blank" rel="noopener noreferrer">View profile <ExternalLink size={14}/></a></div>{status==='loading'&&<p className="github-empty">Loading public activity…</p>}{status==='unavailable'&&<p className="github-empty">GitHub activity is temporarily unavailable. Visit my profile for current repositories.</p>}{status==='ready'&&(events.length?<ul>{events.map((ev,i)=><li key={ev.repo.name+ev.created_at+i}><span className="activity-dot"/><span><strong>{ev.type.replace('Event','').replace(/([A-Z])/g,' $1').trim()}</strong><small>{ev.repo.name}</small></span><time>{new Date(ev.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</time></li>)}</ul>:<p className="github-empty">No recent public events are available.</p>)}</div></div></div></section>;
 }
 function ContactForm() {
  const [sent,setSent]=useState(false);
