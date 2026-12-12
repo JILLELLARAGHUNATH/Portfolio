@@ -1490,3 +1490,49 @@ a:focus-visible {
 @media(max-width:767px){.github-layout{grid-template-columns:1fr}.github-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.github-stat{align-items:flex-start;flex-direction:column;gap:.25rem;padding:.85rem}.github-stat strong{font-size:1.35rem}.github-stat span{font-size:.65rem}.contact-form{grid-template-columns:1fr}.contact-form label:nth-of-type(3){grid-column:auto}.header-actions{margin-left:auto;margin-right:.65rem}}
 @media(max-width:420px){.github-stats{grid-template-columns:1fr}.github-stat{align-items:center;flex-direction:row}.project-card-actions{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.ambient-background span,.typing-caret{animation:none!important}.project-modal{animation:none}}
+
+
+/* Responsive refinements for narrow screens. */
+@media (max-width: 767px) {
+  .hero-grid > * { min-width: 0; }
+  .hero-title {
+    width: 100%;
+    max-width: 100%;
+    font-size: clamp(2.1rem, 8.6vw, 3.3rem);
+    overflow-wrap: break-word;
+  }
+  .hero-name { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .site-header nav { position: relative; padding-right: 3.5rem !important; gap: .4rem; }
+  .site-header .header-actions {
+    position: absolute;
+    top: 50%;
+    right: 4.1rem;
+    margin: 0;
+    transform: translateY(-50%);
+  }
+  .site-header .menu-toggle {
+    display: inline-flex !important;
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    width: 2.4rem;
+    height: 2.4rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #ffffff38;
+    border-radius: 50%;
+    color: #fff;
+    transform: translateY(-50%);
+  }
+}
+@media (max-width: 480px) {
+  .hero-summary {
+    width: min(100%, 18rem) !important;
+    max-width: calc(100vw - 2.5rem) !important;
+    font-size: .9rem !important;
+    line-height: 1.7;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+html, body { max-width: 100%; overflow-x: clip; }
