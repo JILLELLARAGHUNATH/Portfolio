@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import {
@@ -12,6 +12,10 @@ import {
   Linkedin,
   Mail,
   Menu,
+  Moon,
+  Sun,
+  ExternalLink,
+  Activity,
   Phone,
   Trophy,
   UserRound,
@@ -30,17 +34,23 @@ const navigation = [
 ];
 
 function App() {
+  const [theme,setTheme]=useState<'dark'|'light'>(()=>{try{return window.localStorage.getItem('raghunath-portfolio-theme')==='light'?'light':'dark'}catch{return 'dark'}});
+  const [progress,setProgress]=useState(0);
+  useEffect(()=>{document.documentElement.dataset.theme=theme;try{window.localStorage.setItem('raghunath-portfolio-theme',theme)}catch{/* local storage is optional */}},[theme]);
+  useEffect(()=>{const update=()=>{const max=document.documentElement.scrollHeight-window.innerHeight;setProgress(max>0?window.scrollY/max*100:0)};update();window.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);return()=>{window.removeEventListener('scroll',update);window.removeEventListener('resize',update)}},[]);
   return (
-    <div className="portfolio-shell min-h-screen overflow-hidden">
+    <div className="portfolio-shell min-h-screen overflow-hidden" data-theme={theme}>
+      <ScrollProgress progress={progress}/><AmbientBackground/><CustomCursor/>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <Header />
+      <Header theme={theme} onToggleTheme={()=>setTheme(v=>v==='dark'?'light':'dark')}/>
       <main id="main">
         <Hero />
         <About />
         <Experience />
         <Projects />
+        <GitHubInsights />
         <Achievements />
         <Skills />
         <Education />
@@ -52,7 +62,36 @@ function App() {
   );
 }
 
-function Header() {
+
+function ScrollProgress({progress}:{progress:number}) { return <div className="scroll-progress" aria-hidden="true"><span style={{width:progress+'%'}}/></div>; }
+function AmbientBackground() { return <div className="ambient-background" aria-hidden="true"><span/><span/><span/></div>; }
+function CustomCursor() {
+ const [point,setPoint]=useState({x:-100,y:-100});
+ useEffect(()=>{const move=(e:PointerEvent)=>setPoint({x:e.clientX,y:e.clientY});window.addEventListener('pointermove',move);return()=>window.removeEventListener('pointermove',move)},[]);
+ return <span className="custom-cursor" style={{transform:'translate3d('+point.x+'px,'+point.y+'px,0)'}} aria-hidden="true"/>;
+}
+const typingRoles=['Full Stack Developer','Python Developer','Data & Analytics Enthusiast'];
+function TypingLine() {
+ const roles=typingRoles;
+ const [index,setIndex]=useState(0); const [text,setText]=useState('');
+ useEffect(()=>{let n=0;let deleting=false;const timer=window.setInterval(()=>{const role=roles[index];if(!deleting){n++;setText(role.slice(0,n));if(n>=role.length)deleting=true}else{n--;setText(role.slice(0,n));if(n<=0){deleting=false;setIndex(v=>(v+1)%roles.length)}}},deleting?55:95);return()=>window.clearInterval(timer)},[index,roles]);
+ return <>{text}<span className="typing-caret">|</span></>;
+}
+function GitHubInsights() {
+ const [profile,setProfile]=useState<{public_repos:number;followers:number}|null>(null);
+ const [stars,setStars]=useState<number|null>(null);
+ const [events,setEvents]=useState<Array<{type:string;repo:{name:string};created_at:string}>>([]);
+ const [status,setStatus]=useState('loading');
+ useEffect(()=>{let active=true;const load=async()=>{try{const [a,b,c]=await Promise.all([fetch('https://api.github.com/users/JILLELLARAGHUNATH'),fetch('https://api.github.com/users/JILLELLARAGHUNATH/repos?per_page=100&sort=updated'),fetch('https://api.github.com/users/JILLELLARAGHUNATH/events/public?per_page=5')]);if(!a.ok||!b.ok||!c.ok)throw Error('GitHub API unavailable');const p=await a.json() as {public_repos:number;followers:number};const repos=await b.json() as Array<{stargazers_count:number}>;const ev=await c.json() as Array<{type:string;repo:{name:string};created_at:string}>;if(!active)return;setProfile(p);setStars(repos.reduce((sum,r)=>sum+r.stargazers_count,0));setEvents(ev);setStatus('ready')}catch{if(active)setStatus('unavailable')}};void load();return()=>{active=false}},[]);
+ return <section className="section section-dark github-section" id="github"><div className="container mx-auto max-w-6xl px-5 sm:px-8"><SectionHeading id="github-title" label="Open source" title="Building in public." description="A live snapshot of my public GitHub profile and recent activity."/><div className="github-layout"><div className="github-stats">{[{label:'Public repositories',value:profile?.public_repos??'—'},{label:'GitHub stars',value:stars??'—'},{label:'Followers',value:profile?.followers??'—'}].map(item=><div className="github-stat" key={item.label}><strong>{item.value}</strong><span>{item.label}</span></div>)}</div><div className="github-activity"><div className="github-activity-heading"><Activity size={18}/><strong>Recent GitHub activity</strong><a href="https://github.com/JILLELLARAGHUNATH" target="_blank" rel="noopener noreferrer">View profile <ExternalLink size={14}/></a></div>{status==='loading'&&<p className="github-empty">Loading public activity…</p>}{status==='unavailable'&&<p className="github-empty">GitHub activity is temporarily unavailable. Visit my profile for current repositories.</p>}{status==='ready'&&(events.length?<ul>{events.map((ev,i)=><li key={ev.repo.name+ev.created_at+i}><span className="activity-dot"/><span><strong>{ev.type.replace('Event','').replace(/([A-Z])/g,' $1').trim()}</strong><small>{ev.repo.name}</small></span><time>{new Date(ev.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</time></li>)}</ul>:<p className="github-empty">No recent public events are available.</p>)}</div></div></div></section>;
+}
+function ContactForm() {
+ const [sent,setSent]=useState(false);
+ const submit=(event:FormEvent<HTMLFormElement>)=>{event.preventDefault();const d=new FormData(event.currentTarget);const name=String(d.get('name')||'');const email=String(d.get('email')||'');const message=String(d.get('message')||'');const subject=encodeURIComponent('Portfolio enquiry from '+name);const body=encodeURIComponent('Name: '+name+'\nEmail: '+email+'\n\n'+message);window.location.href='mailto:jillellaraghunath@gmail.com?subject='+subject+'&body='+body;setSent(true)};
+ return <form className="contact-form" onSubmit={submit}><p className="section-label">Send a message</p><label>Your name<input name="name" autoComplete="name" required placeholder="Your name"/></label><label>Email address<input name="email" type="email" autoComplete="email" required placeholder="you@example.com"/></label><label>Message<textarea name="message" required rows={4} placeholder="Tell me about your project or opportunity…"/></label><button className="button button-primary" type="submit">Prepare email <ArrowUpRight size={16}/></button>{sent&&<p className="form-feedback" role="status">Your email application should open with the message ready to send.</p>}<small>This form opens your default email application. Messages are not stored on this website.</small></form>;
+}
+
+function Header({theme,onToggleTheme}:{theme:'dark'|'light';onToggleTheme:()=>void}) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -78,9 +117,10 @@ function Header() {
           ))}
         </ul>
 
-        <a className="header-contact hidden lg:inline-flex" href="#contact">
-          Let&apos;s talk <ArrowUpRight aria-hidden="true" size={15} />
-        </a>
+        <div className="header-actions">
+          <button className="theme-toggle" onClick={onToggleTheme} type="button" aria-label={'Switch to '+(theme==='dark'?'light':'dark')+' theme'}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}</button>
+          <a className="header-contact hidden lg:inline-flex" href="#contact">Let&apos;s talk <ArrowUpRight aria-hidden="true" size={15}/></a>
+        </div>
 
         <button
           aria-controls="mobile-navigation"
@@ -135,15 +175,14 @@ function Hero() {
         >
           <p className="eyebrow">
             <span className="eyebrow-dot" />
-            Full Stack Developer | Python · Flask · JavaScript · SQL
+            <TypingLine />
           </p>
           <h1 className="hero-title" id="hero-title">
             Hello, I&apos;m
             <span className="hero-name">Raghunath Jillella.</span>
           </h1>
           <p className="hero-summary">
-            Full Stack Developer at Persevex in Bengaluru, building practical web
-            applications and data-driven workflows with an engineering mindset.
+            Full Stack Developer focused on Python, modern web applications, backend workflows, and data analysis. I enjoy turning practical problems into clear, reliable software.
           </p>
           <div className="hero-actions">
             <a className="button button-primary" href="#projects">
@@ -253,26 +292,16 @@ function About() {
     <section aria-labelledby="about-title" className="section section-light" id="about">
       <div className="container mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading
-          description="I am a Full Stack Developer at Persevex in Bengaluru, with an Electronics and Communication Engineering background. My work and project experience span web applications, Python, database-backed workflows, automation, and software problem-solving."
+          description="Full Stack Developer at Persevex with an Electronics and Communication Engineering background and a Minor Degree in Quantum Technology. Interested in Python development, web engineering, databases, and data analytics."
           id="about-title"
           label="A little about me"
           title="Engineering perspective. Software curiosity."
         />
         <div className="about-grid">
           <Reveal className="about-copy">
-            <h3>Building practical, maintainable applications.</h3>
-            <p>
-              As a Full Stack Developer at Persevex, I contribute to web application
-              features, responsive interfaces, server-side functionality, data
-              workflows, and internal application improvements.
-            </p>
-            <p>
-              My experience includes Python and Flask, browser-based interfaces,
-              SQL-backed application data, and document and spreadsheet workflows.
-              I also bring an engineering background from Kalasalingam Academy of
-              Research and Education and continue to develop my skills through
-              personal projects.
-            </p>
+            <h3>Building useful software with an engineering mindset.</h3>
+            <p>I am a Full Stack Developer at Persevex with a B.Tech background in Electronics and Communication Engineering and a Minor Degree in Quantum Technology. I work across frontend interfaces, backend functionality, database-driven features, and practical automation.</p>
+            <p>My interests include Python development, web application engineering, SQL and data workflows, analytics, and applied engineering projects. I enjoy learning new tools by building end-to-end applications and improving them through testing and iteration.</p>
             <a className="text-link" href="#experience">
               See my experience <ArrowUpRight aria-hidden="true" size={16} />
             </a>
@@ -341,15 +370,15 @@ function Experience() {
             </p>
             <ul className="experience-list">
               <li>
-                Develop and maintain web applications and internal business tools.
+                Build and maintain web application features and internal business tools.
               </li>
               <li>
-                Build frontend interfaces, backend functionality, database-driven
-                features, and data workflows.
+                Develop responsive frontend interfaces, backend functionality, database-driven
+                features, and practical data workflows.
               </li>
               <li>
-                Implement features, validate data, fix bugs, and improve usability
-                and reliability.
+                Implement and validate application features, resolve defects, and improve
+                usability and reliability.
               </li>
             </ul>
             <ul aria-label="Technologies and workflows used in this role" className="experience-stack">
@@ -398,6 +427,14 @@ function Experience() {
             </a>
           </div>
         </Reveal>
+        <Reveal className="experience-card">
+          <div className="experience-date"><span className="experience-icon"><Briefcase size={21}/></span><span>February 2026</span></div>
+          <div className="experience-details">
+            <p className="experience-type">Virtual internship · Forage job simulation</p>
+            <h3>Product &amp; Data Analysis</h3><p className="experience-company">Citi Services · Forage</p>
+            <ul className="experience-list"><li>Completed a virtual job simulation focused on product strategy and data analysis.</li><li>Worked with spreadsheet-based metrics, data interpretation, and visual reporting.</li><li>Prepared findings and recommendations from the simulation tasks.</li></ul>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -415,6 +452,8 @@ type PublicProject = {
   image?: string;
   imageAlt?: string;
   icon?: ReactNode;
+  features?: string[];
+  liveDemo?: string;
 };
 
 type PrivateProject = {
@@ -425,6 +464,7 @@ type PrivateProject = {
   image: string;
   imageAlt: string;
   capabilities: string[];
+  features?: string[];
 };
 
 type Project = PublicProject | PrivateProject;
@@ -445,6 +485,7 @@ const projects: Project[] = [
       'Document processing',
       'Verification',
     ],
+    features: ['Template-based document generation','Certificate and offer-letter workflows','Document verification support'],
   },
   {
     visibility: 'private',
@@ -463,6 +504,7 @@ const projects: Project[] = [
       'Office settings',
       'Database workflows',
     ],
+    features: ['Employee records and team structure','Attendance and leave workflows','Role-based access and office settings'],
   },
   {
     visibility: 'public',
@@ -471,6 +513,7 @@ const projects: Project[] = [
     technologies: 'Next.js · TypeScript · Tailwind CSS',
     description:
       'A scheduling interface created for a frontend developer challenge, with doctor filters and day and week calendar views.',
+    features: ['Doctor selection and filtering','Day and week calendar views','Appointment status display'],
     repository: 'https://github.com/JILLELLARAGHUNATH/Hospital-Scheduler',
     image: '/project-images/hospital-scheduler.svg',
     imageAlt:
@@ -480,9 +523,10 @@ const projects: Project[] = [
     visibility: 'public',
     title: 'Student Management System',
     category: 'python',
-    technologies: 'Python',
+    technologies: 'Python · SQL',
     description:
       'A Python application for managing student records, with create, read, update, and delete operations.',
+    features: ['Create, read, update, and delete student records','Structured record storage','Basic record-management workflow'],
     repository: 'https://github.com/JILLELLARAGHUNATH/Student-Management-System-',
     image:
       'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80',
@@ -495,6 +539,7 @@ const projects: Project[] = [
     technologies: 'MATLAB · Image processing · Machine learning',
     description:
       'An image-processing project exploring segmentation and classification techniques to distinguish weeds from crops.',
+    features: ['Image preprocessing','Segmentation of crop and weed regions','Feature extraction for image analysis'],
     repository: 'https://github.com/JILLELLARAGHUNATH/weed-detection',
     image:
       'https://media.istockphoto.com/id/1307187874/photo/rows-of-winter-wheat-in-the-foundation-stage-of-growth-taken-in-the-uk-in-march-on-a-sunny.jpg?s=612x612&w=0&k=20&c=EBMwlqLmG50q3MX630uLEFuwBedA1Z4Ivo7j55bbfUc=',
@@ -507,9 +552,22 @@ const projects: Project[] = [
     technologies: 'Arduino · IoT sensors',
     description:
       'An Arduino-based project combining voice control with sensor-based obstacle detection.',
+    features: ['Voice-command control','Arduino-based movement control','Sensor-assisted obstacle detection'],
     image:
       'https://images.unsplash.com/photo-1518314916381-77a37c2a49ae?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1471&q=80',
     imageAlt: 'Close-up of a modern vehicle',
+  },
+  {
+    visibility: 'public',
+    title: 'MyExpenseTracker',
+    category: 'web',
+    technologies: 'JavaScript · Firebase Authentication · Realtime Database · Chart.js',
+    description: 'A mobile-first personal finance app for recording income and expenses, reviewing spending, and synchronizing data across devices.',
+    features: ['Google sign-in','Realtime multi-device synchronization','Income and expense tracking','Monthly summaries and charts','Transaction editing, filtering, and PDF export'],
+    repository: 'https://github.com/JILLELLARAGHUNATH/MyExpenseTracker',
+    liveDemo: 'https://money-my-tracker-app.vercel.app/',
+    image: '/project-images/expense-tracker.svg',
+    imageAlt: 'Illustrative personal finance dashboard, not a product screenshot',
   },
   {
     visibility: 'public',
@@ -518,6 +576,7 @@ const projects: Project[] = [
     technologies: 'Python · Tkinter',
     description:
       'A desktop calculator with common arithmetic operations, percentage calculations, parentheses, and a graphical interface.',
+    features: ['Arithmetic and percentage calculations','Parentheses support','Tkinter graphical interface'],
     repository: 'https://github.com/JILLELLARAGHUNATH/Calculator-using-Tkinter',
     image: '/project-images/calculator-tkinter.svg',
     imageAlt:
@@ -535,6 +594,7 @@ const projectFilters: { value: 'all' | ProjectCategory; label: string }[] = [
 
 function Projects() {
   const [activeFilter, setActiveFilter] = useState<(typeof projectFilters)[number]['value']>('all');
+  const [selectedProject,setSelectedProject]=useState<Project|null>(null);
   const visibleProjects = projects.filter(
     (project) => activeFilter === 'all' || project.category === activeFilter,
   );
@@ -570,10 +630,11 @@ function Projects() {
         </div>
         <div className="project-grid">
           {visibleProjects.map((project, index) => (
-            <ProjectCard key={project.title} project={project} index={index} />
+            <ProjectCard key={project.title} project={project} index={index} onOpen={()=>setSelectedProject(project)} />
           ))}
         </div>
       </div>
+      {selectedProject && <ProjectModal project={selectedProject} onClose={()=>setSelectedProject(null)}/>}
     </section>
   );
 }
@@ -592,6 +653,7 @@ const achievements = [
       'Supported technical workshops and coordinated with faculty and student members.',
     icon: <UsersRound aria-hidden="true" size={21} />,
   },
+  { title: 'Student Coordinator – IETE & MATLAB Community', organization: 'Kalasalingam Academy of Research and Education', detail: 'Contributed to student coordination and technical community activities.', icon: <UsersRound aria-hidden="true" size={21}/> },
 ];
 
 function Achievements() {
@@ -629,7 +691,7 @@ function Achievements() {
   );
 }
 
-function ProjectCard({ project, index }: { project: Project; index: number }) {
+function ProjectCard({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
   const isPrivate = project.visibility === 'private';
 
   return (
@@ -671,24 +733,29 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             ))}
           </ul>
         )}
-        {!isPrivate && project.repository ? (
-          <a
-            className="project-link project-github-button"
-            href={project.repository}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            <Github aria-hidden="true" size={16} />
-            View GitHub repository <ArrowUpRight aria-hidden="true" size={15} />
-          </a>
-        ) : !isPrivate ? (
-          <span className="project-link-unavailable">
-            Source repository not listed
-          </span>
-        ) : null}
+        <div className="project-card-actions">
+          <button className="project-details-button" onClick={onOpen} type="button">View project details <ArrowUpRight size={15}/></button>
+          {!isPrivate && project.repository && <a className="project-link project-github-button" href={project.repository} rel="noopener noreferrer" target="_blank"><Github size={15}/> GitHub</a>}
+          {!isPrivate && project.liveDemo && <a className="project-link project-github-button" href={project.liveDemo} rel="noopener noreferrer" target="_blank">Live demo <ExternalLink size={14}/></a>}
+        </div>
       </div>
     </Reveal>
   );
+}
+
+function ProjectModal({project,onClose}:{project:Project;onClose:()=>void}) {
+  const isPrivate=project.visibility==='private';
+  const features='features' in project ? project.features : project.capabilities;
+  useEffect(()=>{const key=(event:KeyboardEvent)=>{if(event.key==='Escape')onClose()};window.addEventListener('keydown',key);document.body.style.overflow='hidden';return()=>{window.removeEventListener('keydown',key);document.body.style.overflow=''}},[onClose]);
+  return <div className="project-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
+    <section className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+      <button className="project-modal-close" type="button" onClick={onClose} aria-label="Close project details"><X size={20}/></button>
+      <p className="section-label">{isPrivate?'Private / Confidential':'Project overview'}</p><h3 id="project-modal-title">{project.title}</h3><p>{project.description}</p>
+      {'technologies' in project && <div className="modal-block"><strong>Technologies</strong><span>{project.technologies}</span></div>}
+      <div className="modal-block"><strong>Key features</strong><ul>{features?.map(item=><li key={item}>{item}</li>)}</ul></div>
+      {isPrivate?<p className="modal-confidential-note">This project is described at a high level. Source code and internal materials are confidential.</p>:<div className="project-card-actions">{project.repository&&<a className="button button-primary" href={project.repository} target="_blank" rel="noopener noreferrer"><Github size={16}/> Source code</a>}{project.liveDemo&&<a className="button button-secondary modal-demo-link" href={project.liveDemo} target="_blank" rel="noopener noreferrer">Live demo <ExternalLink size={15}/></a>}</div>}
+    </section>
+  </div>;
 }
 
 function getProjectVisualClass(project: Project) {
@@ -698,7 +765,7 @@ function getProjectVisualClass(project: Project) {
 const skillGroups = [
   {
     title: 'Frontend',
-    skills: ['React.js', 'Next.js', 'TypeScript', 'JavaScript', 'HTML', 'CSS'],
+    skills: ['React.js', 'Next.js', 'TypeScript', 'JavaScript', 'HTML5', 'CSS3', 'Tailwind CSS'],
     icon: <Code2 aria-hidden="true" size={19} />,
   },
   {
@@ -717,8 +784,13 @@ const skillGroups = [
     icon: <UserRound aria-hidden="true" size={19} />,
   },
   {
+    title: 'Data & analytics',
+    skills: ['Microsoft Excel', 'Data Analysis', 'Power BI', 'Data Visualization'],
+    icon: <Activity aria-hidden="true" size={19} />,
+  },
+  {
     title: 'Tools',
-    skills: ['Git', 'GitHub', 'Vercel', 'npm', 'Vite', 'Tailwind CSS'],
+    skills: ['Git', 'GitHub', 'Vercel', 'npm', 'Vite'],
     icon: <Briefcase aria-hidden="true" size={19} />,
   },
   {
@@ -763,15 +835,22 @@ const education = [
   {
     institution: 'Kalasalingam Academy of Research and Education',
     degree: 'Bachelor of Technology in Electronics and Communication Engineering',
-    detail: 'CGPA: 7.87',
+    detail: 'CGPA: 7.95',
     year: '2022–2026',
+    location: 'Tamil Nadu',
+  },
+  {
+    institution: 'Kalasalingam Academy of Research and Education',
+    degree: 'Minor Degree in Quantum Technology',
+    year: '2024–2026',
+    detail: 'Minor degree',
     location: 'Tamil Nadu',
   },
   {
     institution: 'Deepthi Junior College',
     degree: '12th standard (HSC)',
     year: '2020–2022',
-    detail: 'Percentage: 73%',
+    detail: 'Percentage: 73.40% (734/1000)',
     location: 'Proddatur',
   },
   {
@@ -792,14 +871,14 @@ function Education() {
     >
       <div className="container mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading
-          description="My academic background, as listed in the existing portfolio."
+          description="B.Tech in Electronics and Communication Engineering, a Minor Degree in Quantum Technology, and school education."
           id="education-title"
           label="Education"
           title="Learning that shapes my work."
         />
         <div className="education-list">
           {education.map((item, index) => (
-            <Reveal className="education-card" delay={index * 0.06} key={item.institution}>
+            <Reveal className="education-card" delay={index * 0.06} key={item.institution + item.degree}>
               <span className="education-icon">
                 <GraduationCap aria-hidden="true" size={21} />
               </span>
@@ -834,6 +913,8 @@ const certifications = [
     name: 'Power BI for Beginners',
     issuer: 'Simplilearn',
   },
+  { name: 'Data Analytics Job Simulation', issuer: 'Deloitte · Forage' },
+  { name: 'Services Job Simulation', issuer: 'Citi · Forage' },
 ];
 
 function Certifications() {
@@ -925,6 +1006,7 @@ function Contact() {
               <ArrowUpRight aria-hidden="true" size={15} />
             </a>
           </div>
+          <ContactForm />
         </Reveal>
       </div>
     </section>
@@ -940,9 +1022,8 @@ function Footer() {
           <span>Raghunath Jillella</span>
         </a>
         <p>© {new Date().getFullYear()} Raghunath Jillella</p>
-        <a className="back-to-top" href="#home">
-          Back to top <ArrowUpRight aria-hidden="true" size={14} />
-        </a>
+        <a className="back-to-top" href="#home">Back to top <ArrowUpRight aria-hidden="true" size={14}/></a>
+        <span className="footer-social-links"><a href="https://github.com/JILLELLARAGHUNATH" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Github size={16}/></a><a href="https://www.linkedin.com/in/raghunath-jillella-a69555268/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin size={16}/></a></span>
       </div>
     </footer>
   );
