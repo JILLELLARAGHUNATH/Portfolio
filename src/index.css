@@ -1688,3 +1688,10 @@ html, body { max-width: 100%; overflow-x: clip; }
     font-size: 0.62rem;
   }
 }
+
+/* Contact form submission states */
+.contact-form button:disabled{opacity:.65;cursor:wait}
+.contact-form .contact-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;opacity:0!important}
+.form-feedback-error{color:#ffb4a8!important}
+[data-theme="light"] .form-feedback{color:#28734b}
+[data-theme="light"] .form-feedback-error{color:#b42318!important}
