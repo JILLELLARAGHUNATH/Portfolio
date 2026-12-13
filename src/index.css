@@ -74,15 +74,17 @@ a:focus-visible {
   left: 0.75rem;
   z-index: 100;
   padding: 0.75rem 1rem;
-  transform: translateY(-160%);
+  max-width: calc(100vw - 1.5rem);
+  transform: translateY(calc(-100% - 1rem));
   border-radius: 0.5rem;
+  transition: transform 160ms ease;
   background: var(--white);
   color: var(--ink);
   font-weight: 600;
   box-shadow: 0 8px 28px #0002;
 }
 
-.skip-link:focus {
+.skip-link:focus-visible {
   transform: translateY(0);
 }
 
