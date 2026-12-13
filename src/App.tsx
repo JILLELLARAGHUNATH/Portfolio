@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import emailjs from '@emailjs/browser';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import {
@@ -95,6 +96,9 @@ function ContactForm() {
  const turnstileRef=useRef<HTMLDivElement>(null);
  const widgetIdRef=useRef<string>('');
  const siteKey=import.meta.env.VITE_TURNSTILE_SITE_KEY;
+ const emailServiceId=import.meta.env.VITE_EMAILJS_SERVICE_ID;
+ const emailTemplateId=import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+ const emailPublicKey=import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
  useEffect(()=>{
   if(!siteKey||!turnstileRef.current) return;
@@ -149,7 +153,15 @@ function ContactForm() {
     }),
    });
    const result=await response.json().catch(()=>({}));
-   if(!response.ok) throw new Error(result.error||'Unable to send your message.');
+   if(!response.ok) throw new Error(result.error||'Unable to verify the security check.');
+   if(result.send!==false){
+    if(!emailServiceId||!emailTemplateId||!emailPublicKey) throw new Error('The email service is not configured. Please email me directly at jillellaraghunath@gmail.com.');
+    await emailjs.send(emailServiceId,emailTemplateId,{
+     from_name:String(values.get('from_name')||''),
+     reply_to:String(values.get('reply_to')||''),
+     message:String(values.get('message')||''),
+    },emailPublicKey);
+   }
    form.reset();
    setTurnstileToken('');
    if(widgetIdRef.current) window.turnstile?.reset(widgetIdRef.current);
