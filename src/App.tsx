@@ -278,7 +278,7 @@ function Hero() {
           </div>
           <div className="hero-meta">
             <span>
-              <Briefcase aria-hidden="true" size={15} /> Persevex Ã‚Â· Bengaluru, Karnataka, India
+              <Briefcase aria-hidden="true" size={15} /> Persevex · Bengaluru, Karnataka, India
             </span>
             <span>
               <GraduationCap aria-hidden="true" size={16} /> Electronics &amp; communication
@@ -444,13 +444,13 @@ function Experience() {
             <span className="experience-icon">
               <Briefcase aria-hidden="true" size={21} />
             </span>
-            <span>April 2026 Ã¢â‚¬â€ Present</span>
+            <span>April 2026 — Present</span>
           </div>
           <div className="experience-details">
-            <p className="experience-type">Current role Ã‚Â· Full stack development</p>
+            <p className="experience-type">Current role · Full stack development</p>
             <h3>Full Stack Developer</h3>
             <p className="experience-company">
-              Persevex LLP <span aria-hidden="true">Ã‚Â·</span> Bengaluru, Karnataka, India
+              Persevex LLP <span aria-hidden="true">·</span> Bengaluru, Karnataka, India
             </p>
             <ul className="experience-list">
               <li>
@@ -486,10 +486,10 @@ function Experience() {
             <span className="experience-icon">
               <Briefcase aria-hidden="true" size={21} />
             </span>
-            <span>May 2024 Ã¢â‚¬â€ July 2024</span>
+            <span>May 2024 — July 2024</span>
           </div>
           <div className="experience-details">
-            <p className="experience-type">Internship Ã‚Â· Image processing</p>
+            <p className="experience-type">Internship · Image processing</p>
             <h3>
               MATLAB Image Processing Intern
             </h3>
@@ -514,8 +514,8 @@ function Experience() {
         <Reveal className="experience-card">
           <div className="experience-date"><span className="experience-icon"><Briefcase size={21}/></span><span>February 2026</span></div>
           <div className="experience-details">
-            <p className="experience-type">Virtual internship Ã‚Â· Forage job simulation</p>
-            <h3>Product &amp; Data Analysis</h3><p className="experience-company">Citi Services Ã‚Â· Forage</p>
+            <p className="experience-type">Virtual internship · Forage job simulation</p>
+            <h3>Product &amp; Data Analysis</h3><p className="experience-company">Citi Services · Forage</p>
             <ul className="experience-list"><li>Completed a virtual job simulation focused on product strategy and data analysis.</li><li>Worked with spreadsheet-based metrics, data interpretation, and visual reporting.</li><li>Prepared findings and recommendations from the simulation tasks.</li></ul>
           </div>
         </Reveal>
@@ -573,7 +573,7 @@ const projects: Project[] = [
   },
   {
     visibility: 'private',
-    title: 'WorkSync Ã¢â‚¬â€œ Employee & Attendance Management System',
+    title: 'WorkSync – Employee & Attendance Management System',
     category: 'private',
     description:
       'Supports employee records, attendance check-in and check-out, leave management, office settings, role-based access, and database-backed workflows.',
@@ -594,7 +594,7 @@ const projects: Project[] = [
     visibility: 'public',
     title: 'Hospital Appointment Scheduler',
     category: 'web',
-    technologies: 'Next.js Ã‚Â· TypeScript Ã‚Â· Tailwind CSS',
+    technologies: 'Next.js · TypeScript · Tailwind CSS',
     description:
       'A scheduling interface created for a frontend developer challenge, with doctor filters and day and week calendar views.',
     features: ['Doctor selection and filtering','Day and week calendar views','Appointment status display'],
@@ -607,7 +607,7 @@ const projects: Project[] = [
     visibility: 'public',
     title: 'Student Management System',
     category: 'python',
-    technologies: 'Python Ã‚Â· SQL',
+    technologies: 'Python · SQL',
     description:
       'A Python application for managing student records, with create, read, update, and delete operations.',
     features: ['Create, read, update, and delete student records','Structured record storage','Basic record-management workflow'],
@@ -620,7 +620,7 @@ const projects: Project[] = [
     visibility: 'public',
     title: 'Weed Detection in Crops',
     category: 'engineering',
-    technologies: 'MATLAB Ã‚Â· Image processing Ã‚Â· Machine learning',
+    technologies: 'MATLAB · Image processing · Machine learning',
     description:
       'An image-processing project exploring segmentation and classification techniques to distinguish weeds from crops.',
     features: ['Image preprocessing','Segmentation of crop and weed regions','Feature extraction for image analysis'],
@@ -633,7 +633,7 @@ const projects: Project[] = [
     visibility: 'public',
     title: 'Voice-Controlled Autonomous Car',
     category: 'engineering',
-    technologies: 'Arduino Ã‚Â· IoT sensors',
+    technologies: 'Arduino · IoT sensors',
     description:
       'An Arduino-based project combining voice control with sensor-based obstacle detection.',
     features: ['Voice-command control','Arduino-based movement control','Sensor-assisted obstacle detection'],
@@ -645,7 +645,7 @@ const projects: Project[] = [
     visibility: 'public',
     title: 'MyExpenseTracker',
     category: 'web',
-    technologies: 'JavaScript Ã‚Â· Firebase Authentication Ã‚Â· Realtime Database Ã‚Â· Chart.js',
+    technologies: 'JavaScript · Firebase Authentication · Realtime Database · Chart.js',
     description: 'A mobile-first personal finance app for recording income and expenses, reviewing spending, and synchronizing data across devices.',
     features: ['Google sign-in','Realtime multi-device synchronization','Income and expense tracking','Monthly summaries and charts','Transaction editing, filtering, and PDF export'],
     repository: 'https://github.com/JILLELLARAGHUNATH/MyExpenseTracker',
@@ -657,7 +657,7 @@ const projects: Project[] = [
     visibility: 'public',
     title: 'Calculator Using Tkinter',
     category: 'python',
-    technologies: 'Python Ã‚Â· Tkinter',
+    technologies: 'Python · Tkinter',
     description:
       'A desktop calculator with common arithmetic operations, percentage calculations, parentheses, and a graphical interface.',
     features: ['Arithmetic and percentage calculations','Parentheses support','Tkinter graphical interface'],
@@ -725,19 +725,19 @@ function Projects() {
 
 const achievements = [
   {
-    title: '1st Prize Ã¢â‚¬â€œ Robotics & Automation Competition',
+    title: '1st Prize – Robotics & Automation Competition',
     organization: 'KARE IEEE Robotics and Automation Society',
     detail: 'First-prize recognition in a robotics and automation competition.',
     icon: <Trophy aria-hidden="true" size={21} />,
   },
   {
-    title: 'Secretary Ã¢â‚¬â€œ IEEE Signal Processing Society',
+    title: 'Secretary – IEEE Signal Processing Society',
     organization: 'Kalasalingam Academy of Research and Education',
     detail:
       'Supported technical workshops and coordinated with faculty and student members.',
     icon: <UsersRound aria-hidden="true" size={21} />,
   },
-  { title: 'Student Coordinator Ã¢â‚¬â€œ IETE & MATLAB Community', organization: 'Kalasalingam Academy of Research and Education', detail: 'Contributed to student coordination and technical community activities.', icon: <UsersRound aria-hidden="true" size={21}/> },
+  { title: 'Student Coordinator – IETE & MATLAB Community', organization: 'Kalasalingam Academy of Research and Education', detail: 'Contributed to student coordination and technical community activities.', icon: <UsersRound aria-hidden="true" size={21}/> },
 ];
 
 function Achievements() {
@@ -920,27 +920,27 @@ const education = [
     institution: 'Kalasalingam Academy of Research and Education',
     degree: 'Bachelor of Technology in Electronics and Communication Engineering',
     detail: 'CGPA: 7.95',
-    year: '2022Ã¢â‚¬â€œ2026',
+    year: '2022–2026',
     location: 'Tamil Nadu',
   },
   {
     institution: 'Kalasalingam Academy of Research and Education',
     degree: 'Minor Degree in Quantum Technology',
-    year: '2024Ã¢â‚¬â€œ2026',
+    year: '2024–2026',
     detail: 'Minor degree',
     location: 'Tamil Nadu',
   },
   {
     institution: 'Deepthi Junior College',
     degree: '12th standard (HSC)',
-    year: '2020Ã¢â‚¬â€œ2022',
+    year: '2020–2022',
     detail: 'Percentage: 73.40% (734/1000)',
     location: 'Proddatur',
   },
   {
     institution: 'Sarada High School',
     degree: '10th standard (SSC)',
-    year: '2019Ã¢â‚¬â€œ2020',
+    year: '2019–2020',
     detail: 'CGPA: 10.0',
     location: 'Proddatur',
   },
@@ -997,8 +997,8 @@ const certifications = [
     name: 'Power BI for Beginners',
     issuer: 'Simplilearn',
   },
-  { name: 'Data Analytics Job Simulation', issuer: 'Deloitte Ã‚Â· Forage' },
-  { name: 'Services Job Simulation', issuer: 'Citi Ã‚Â· Forage' },
+  { name: 'Data Analytics Job Simulation', issuer: 'Deloitte · Forage' },
+  { name: 'Services Job Simulation', issuer: 'Citi · Forage' },
 ];
 
 function Certifications() {
@@ -1105,7 +1105,7 @@ function Footer() {
           <span className="brand-monogram">RJ</span>
           <span>Raghunath Jillella</span>
         </a>
-        <p>Ã‚Â© {new Date().getFullYear()} Raghunath Jillella</p>
+        <p>© {new Date().getFullYear()} Raghunath Jillella</p>
         <a className="back-to-top" href="#home">Back to top <ArrowUpRight aria-hidden="true" size={14}/></a>
         <span className="footer-social-links"><a href="https://github.com/JILLELLARAGHUNATH" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Github size={16}/></a><a href="https://www.linkedin.com/in/raghunath-jillella-a69555268/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin size={16}/></a></span>
       </div>
