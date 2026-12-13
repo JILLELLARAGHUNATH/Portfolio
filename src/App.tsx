@@ -1,6 +1,5 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import emailjs from '@emailjs/browser';
 import { useInView } from 'react-intersection-observer';
 import {
   ArrowDown,
@@ -24,6 +23,21 @@ import {
   X,
 } from 'lucide-react';
 
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (container: HTMLElement, options: {
+        sitekey: string;
+        callback: (token: string) => void;
+        'expired-callback'?: () => void;
+        'error-callback'?: () => void;
+        theme?: 'auto' | 'light' | 'dark';
+      }) => string;
+      reset: (widgetId?: string) => void;
+      remove: (widgetId: string) => void;
+    };
+  }
+}
 const navigation = [
   { label: 'About', href: '#about' },
   { label: 'Experience', href: '#experience' },
@@ -77,20 +91,77 @@ function TypingLine() {
 function ContactForm() {
  const [status,setStatus]=useState<'idle'|'sending'|'success'|'error'>('idle');
  const [feedback,setFeedback]=useState('');
+ const [turnstileToken,setTurnstileToken]=useState('');
+ const turnstileRef=useRef<HTMLDivElement>(null);
+ const widgetIdRef=useRef<string>('');
+ const siteKey=import.meta.env.VITE_TURNSTILE_SITE_KEY;
+
+ useEffect(()=>{
+  if(!siteKey||!turnstileRef.current) return;
+  let cancelled=false;
+  const renderWidget=()=>{
+   if(cancelled||!window.turnstile||!turnstileRef.current||widgetIdRef.current) return;
+   widgetIdRef.current=window.turnstile.render(turnstileRef.current,{
+    sitekey:siteKey,
+    theme:'auto',
+    callback:(token)=>setTurnstileToken(token),
+    'expired-callback':()=>setTurnstileToken(''),
+    'error-callback':()=>setTurnstileToken(''),
+   });
+  };
+  let script=document.querySelector<HTMLScriptElement>('script[data-cloudflare-turnstile]');
+  if(!script){
+   script=document.createElement('script');
+   script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+   script.async=true;
+   script.defer=true;
+   script.dataset.cloudflareTurnstile='true';
+   document.head.appendChild(script);
+  }
+  script.addEventListener('load',renderWidget);
+  renderWidget();
+  return()=>{
+   cancelled=true;
+   script?.removeEventListener('load',renderWidget);
+   if(widgetIdRef.current&&window.turnstile){window.turnstile.remove(widgetIdRef.current);widgetIdRef.current='';}
+  };
+ },[siteKey]);
+
  const submit=async(event:FormEvent<HTMLFormElement>)=>{
   event.preventDefault();
   if(status==='sending') return;
-  const serviceId=import.meta.env.VITE_EMAILJS_SERVICE_ID;
-  const templateId=import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-  const publicKey=import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-  if(!serviceId||!templateId||!publicKey){setStatus('error');setFeedback('The contact form is not configured yet. Please email me directly at jillellaraghunath@gmail.com.');return;}
   const form=event.currentTarget;
-  if(String(new FormData(form).get('website')||'')) return;
+  const values=new FormData(form);
+  if(String(values.get('website')||'')) return;
+  if(!siteKey){setStatus('error');setFeedback('The security check is not configured yet. Please email me directly at jillellaraghunath@gmail.com.');return;}
+  if(!turnstileToken){setStatus('error');setFeedback('Please wait for the security check to complete, then try again.');return;}
   setStatus('sending');setFeedback('');
   try{
-   await emailjs.sendForm(serviceId,templateId,form,{publicKey});
-   form.reset();setStatus('success');setFeedback('Message sent successfully. Thank you for reaching out!');
-  }catch(error){console.error('Contact form submission failed:',error);setStatus('error');setFeedback('Your message could not be sent. Please try again or email me directly.');}
+   const response=await fetch('/api/contact',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+     from_name:String(values.get('from_name')||''),
+     reply_to:String(values.get('reply_to')||''),
+     message:String(values.get('message')||''),
+     website:String(values.get('website')||''),
+     token:turnstileToken,
+    }),
+   });
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok) throw new Error(result.error||'Unable to send your message.');
+   form.reset();
+   setTurnstileToken('');
+   if(widgetIdRef.current) window.turnstile?.reset(widgetIdRef.current);
+   setStatus('success');
+   setFeedback('Message sent successfully. Thank you for reaching out!');
+  }catch(error){
+   console.error('Contact form submission failed:',error);
+   setTurnstileToken('');
+   if(widgetIdRef.current) window.turnstile?.reset(widgetIdRef.current);
+   setStatus('error');
+   setFeedback(error instanceof Error?error.message:'Your message could not be sent. Please try again or email me directly.');
+  }
  };
  return <form className="contact-form" onSubmit={submit}>
   <p className="section-label">Send a message</p>
@@ -98,12 +169,12 @@ function ContactForm() {
   <label>Email address<input name="reply_to" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com"/></label>
   <label>Message<textarea name="message" required rows={4} maxLength={5000} placeholder="Tell me about your project or opportunity."/></label>
   <input className="contact-honeypot" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true"/>
-  <button className="button button-primary" type="submit" disabled={status==='sending'}>{status==='sending'?'Sending...':'Send message'} <ArrowUpRight size={16}/></button>
+  <div ref={turnstileRef} className="turnstile-container" aria-label="Spam protection verification"/>
+  <button className="button button-primary" type="submit" disabled={status==='sending'||!turnstileToken}>{status==='sending'?'Sending...':'Send message'} <ArrowUpRight size={16}/></button>
   {feedback&&<p className={'form-feedback '+(status==='error'?'form-feedback-error':'')} role="status" aria-live="polite">{feedback}</p>}
   <small>Your message will be sent directly to my email. Your details are used only to respond to your enquiry.</small>
  </form>;
 }
-
 function Header({theme,onToggleTheme}:{theme:'dark'|'light';onToggleTheme:()=>void}) {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -207,7 +278,7 @@ function Hero() {
           </div>
           <div className="hero-meta">
             <span>
-              <Briefcase aria-hidden="true" size={15} /> Persevex Â· Bengaluru, Karnataka, India
+              <Briefcase aria-hidden="true" size={15} /> Persevex · Bengaluru, Karnataka, India
             </span>
             <span>
               <GraduationCap aria-hidden="true" size={16} /> Electronics &amp; communication
@@ -373,13 +444,13 @@ function Experience() {
             <span className="experience-icon">
               <Briefcase aria-hidden="true" size={21} />
             </span>
-            <span>April 2026 â€” Present</span>
+            <span>April 2026 — Present</span>
           </div>
           <div className="experience-details">
-            <p className="experience-type">Current role Â· Full stack development</p>
+            <p className="experience-type">Current role · Full stack development</p>
             <h3>Full Stack Developer</h3>
             <p className="experience-company">
-              Persevex LLP <span aria-hidden="true">Â·</span> Bengaluru, Karnataka, India
+              Persevex LLP <span aria-hidden="true">·</span> Bengaluru, Karnataka, India
             </p>
             <ul className="experience-list">
               <li>
@@ -415,10 +486,10 @@ function Experience() {
             <span className="experience-icon">
               <Briefcase aria-hidden="true" size={21} />
             </span>
-            <span>May 2024 â€” July 2024</span>
+            <span>May 2024 — July 2024</span>
           </div>
           <div className="experience-details">
-            <p className="experience-type">Internship Â· Image processing</p>
+            <p className="experience-type">Internship · Image processing</p>
             <h3>
               MATLAB Image Processing Intern
             </h3>
@@ -443,8 +514,8 @@ function Experience() {
         <Reveal className="experience-card">
           <div className="experience-date"><span className="experience-icon"><Briefcase size={21}/></span><span>February 2026</span></div>
           <div className="experience-details">
-            <p className="experience-type">Virtual internship Â· Forage job simulation</p>
-            <h3>Product &amp; Data Analysis</h3><p className="experience-company">Citi Services Â· Forage</p>
+            <p className="experience-type">Virtual internship · Forage job simulation</p>
+            <h3>Product &amp; Data Analysis</h3><p className="experience-company">Citi Services · Forage</p>
             <ul className="experience-list"><li>Completed a virtual job simulation focused on product strategy and data analysis.</li><li>Worked with spreadsheet-based metrics, data interpretation, and visual reporting.</li><li>Prepared findings and recommendations from the simulation tasks.</li></ul>
           </div>
         </Reveal>
@@ -502,7 +573,7 @@ const projects: Project[] = [
   },
   {
     visibility: 'private',
-    title: 'WorkSync â€“ Employee & Attendance Management System',
+    title: 'WorkSync – Employee & Attendance Management System',
     category: 'private',
     description:
       'Supports employee records, attendance check-in and check-out, leave management, office settings, role-based access, and database-backed workflows.',
@@ -523,7 +594,7 @@ const projects: Project[] = [
     visibility: 'public',
     title: 'Hospital Appointment Scheduler',
     category: 'web',
-    technologies: 'Next.js Â· TypeScript Â· Tailwind CSS',
+    technologies: 'Next.js · TypeScript · Tailwind CSS',
     description:
       'A scheduling interface created for a frontend developer challenge, with doctor filters and day and week calendar views.',
     features: ['Doctor selection and filtering','Day and week calendar views','Appointment status display'],
@@ -536,7 +607,7 @@ const projects: Project[] = [
     visibility: 'public',
     title: 'Student Management System',
     category: 'python',
-    technologies: 'Python Â· SQL',
+    technologies: 'Python · SQL',
     description:
       'A Python application for managing student records, with create, read, update, and delete operations.',
     features: ['Create, read, update, and delete student records','Structured record storage','Basic record-management workflow'],
@@ -549,7 +620,7 @@ const projects: Project[] = [
     visibility: 'public',
     title: 'Weed Detection in Crops',
     category: 'engineering',
-    technologies: 'MATLAB Â· Image processing Â· Machine learning',
+    technologies: 'MATLAB · Image processing · Machine learning',
     description:
       'An image-processing project exploring segmentation and classification techniques to distinguish weeds from crops.',
     features: ['Image preprocessing','Segmentation of crop and weed regions','Feature extraction for image analysis'],
@@ -562,7 +633,7 @@ const projects: Project[] = [
     visibility: 'public',
     title: 'Voice-Controlled Autonomous Car',
     category: 'engineering',
-    technologies: 'Arduino Â· IoT sensors',
+    technologies: 'Arduino · IoT sensors',
     description:
       'An Arduino-based project combining voice control with sensor-based obstacle detection.',
     features: ['Voice-command control','Arduino-based movement control','Sensor-assisted obstacle detection'],
@@ -574,7 +645,7 @@ const projects: Project[] = [
     visibility: 'public',
     title: 'MyExpenseTracker',
     category: 'web',
-    technologies: 'JavaScript Â· Firebase Authentication Â· Realtime Database Â· Chart.js',
+    technologies: 'JavaScript · Firebase Authentication · Realtime Database · Chart.js',
     description: 'A mobile-first personal finance app for recording income and expenses, reviewing spending, and synchronizing data across devices.',
     features: ['Google sign-in','Realtime multi-device synchronization','Income and expense tracking','Monthly summaries and charts','Transaction editing, filtering, and PDF export'],
     repository: 'https://github.com/JILLELLARAGHUNATH/MyExpenseTracker',
@@ -586,7 +657,7 @@ const projects: Project[] = [
     visibility: 'public',
     title: 'Calculator Using Tkinter',
     category: 'python',
-    technologies: 'Python Â· Tkinter',
+    technologies: 'Python · Tkinter',
     description:
       'A desktop calculator with common arithmetic operations, percentage calculations, parentheses, and a graphical interface.',
     features: ['Arithmetic and percentage calculations','Parentheses support','Tkinter graphical interface'],
@@ -654,19 +725,19 @@ function Projects() {
 
 const achievements = [
   {
-    title: '1st Prize â€“ Robotics & Automation Competition',
+    title: '1st Prize – Robotics & Automation Competition',
     organization: 'KARE IEEE Robotics and Automation Society',
     detail: 'First-prize recognition in a robotics and automation competition.',
     icon: <Trophy aria-hidden="true" size={21} />,
   },
   {
-    title: 'Secretary â€“ IEEE Signal Processing Society',
+    title: 'Secretary – IEEE Signal Processing Society',
     organization: 'Kalasalingam Academy of Research and Education',
     detail:
       'Supported technical workshops and coordinated with faculty and student members.',
     icon: <UsersRound aria-hidden="true" size={21} />,
   },
-  { title: 'Student Coordinator â€“ IETE & MATLAB Community', organization: 'Kalasalingam Academy of Research and Education', detail: 'Contributed to student coordination and technical community activities.', icon: <UsersRound aria-hidden="true" size={21}/> },
+  { title: 'Student Coordinator – IETE & MATLAB Community', organization: 'Kalasalingam Academy of Research and Education', detail: 'Contributed to student coordination and technical community activities.', icon: <UsersRound aria-hidden="true" size={21}/> },
 ];
 
 function Achievements() {
@@ -849,27 +920,27 @@ const education = [
     institution: 'Kalasalingam Academy of Research and Education',
     degree: 'Bachelor of Technology in Electronics and Communication Engineering',
     detail: 'CGPA: 7.95',
-    year: '2022â€“2026',
+    year: '2022–2026',
     location: 'Tamil Nadu',
   },
   {
     institution: 'Kalasalingam Academy of Research and Education',
     degree: 'Minor Degree in Quantum Technology',
-    year: '2024â€“2026',
+    year: '2024–2026',
     detail: 'Minor degree',
     location: 'Tamil Nadu',
   },
   {
     institution: 'Deepthi Junior College',
     degree: '12th standard (HSC)',
-    year: '2020â€“2022',
+    year: '2020–2022',
     detail: 'Percentage: 73.40% (734/1000)',
     location: 'Proddatur',
   },
   {
     institution: 'Sarada High School',
     degree: '10th standard (SSC)',
-    year: '2019â€“2020',
+    year: '2019–2020',
     detail: 'CGPA: 10.0',
     location: 'Proddatur',
   },
@@ -926,8 +997,8 @@ const certifications = [
     name: 'Power BI for Beginners',
     issuer: 'Simplilearn',
   },
-  { name: 'Data Analytics Job Simulation', issuer: 'Deloitte Â· Forage' },
-  { name: 'Services Job Simulation', issuer: 'Citi Â· Forage' },
+  { name: 'Data Analytics Job Simulation', issuer: 'Deloitte · Forage' },
+  { name: 'Services Job Simulation', issuer: 'Citi · Forage' },
 ];
 
 function Certifications() {
@@ -1034,7 +1105,7 @@ function Footer() {
           <span className="brand-monogram">RJ</span>
           <span>Raghunath Jillella</span>
         </a>
-        <p>Â© {new Date().getFullYear()} Raghunath Jillella</p>
+        <p>© {new Date().getFullYear()} Raghunath Jillella</p>
         <a className="back-to-top" href="#home">Back to top <ArrowUpRight aria-hidden="true" size={14}/></a>
         <span className="footer-social-links"><a href="https://github.com/JILLELLARAGHUNATH" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Github size={16}/></a><a href="https://www.linkedin.com/in/raghunath-jillella-a69555268/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin size={16}/></a></span>
       </div>

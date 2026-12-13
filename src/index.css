@@ -1695,3 +1695,5 @@ html, body { max-width: 100%; overflow-x: clip; }
 .form-feedback-error{color:#ffb4a8!important}
 [data-theme="light"] .form-feedback{color:#28734b}
 [data-theme="light"] .form-feedback-error{color:#b42318!important}
+
+.turnstile-container{grid-column:1/-1;min-height:65px;display:flex;align-items:center}
