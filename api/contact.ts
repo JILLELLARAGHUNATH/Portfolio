@@ -1,4 +1,4 @@
-﻿const recentSubmissions = new Map<string, number[]>();
+const recentSubmissions = new Map<string, number[]>();
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_SUBMISSIONS = 3;
 
@@ -26,7 +26,7 @@ export default async function handler(
   const token = typeof body.token === 'string' ? body.token : '';
 
   // Silently accept honeypot submissions without sending an email.
-  if (website) return res.status(200).json({ success: true });
+  if (website) return res.status(200).json({ success: true, send: false });
   if (!from_name || from_name.length > 100 || !reply_to || reply_to.length > 254 || !/^\S+@\S+\.\S+$/.test(reply_to) || !message || message.length > 5000 || !token) {
     return res.status(400).json({ error: 'Please complete all fields and the security check.' });
   }
@@ -50,40 +50,16 @@ export default async function handler(
       method: 'POST',
       body: verificationBody,
     });
-    const verification = await verificationResponse.json() as { success?: boolean; hostname?: string; 'error-codes'?: string[] };
+    const verification = await verificationResponse.json() as { success?: boolean; hostname?: string };
     if (!verification.success || verification.hostname !== 'raghunath-jillella.vercel.app') {
       return res.status(403).json({ error: 'Security verification failed. Please try again.' });
     }
 
-    const serviceId = process.env.EMAILJS_SERVICE_ID;
-    const templateId = process.env.EMAILJS_TEMPLATE_ID;
-    const publicKey = process.env.EMAILJS_PUBLIC_KEY;
-    if (!serviceId || !templateId || !publicKey) {
-      return res.status(500).json({ error: 'Email service is not configured.' });
-    }
-
-    const emailResponse = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        service_id: serviceId,
-        template_id: templateId,
-        user_id: publicKey,
-        template_params: { from_name, reply_to, message },
-      }),
-    });
-    if (!emailResponse.ok) {
-      const detail = await emailResponse.text();
-      console.error('EmailJS rejected contact form:', detail);
-      return res.status(502).json({ error: 'Your message could not be sent. Please try again later.' });
-    }
-
-    return res.status(200).json({ success: true });
+    // EmailJS free-plan requests must be sent by the browser SDK, not this server.
+    // The client sends only after this endpoint confirms Turnstile verification.
+    return res.status(200).json({ success: true, send: true });
   } catch (error) {
-    console.error('Contact form API error:', error);
-    return res.status(500).json({ error: 'Something went wrong. Please try again later.' });
+    console.error('Turnstile verification error:', error);
+    return res.status(500).json({ error: 'Something went wrong during security verification. Please try again.' });
   }
 }
-
-
-
