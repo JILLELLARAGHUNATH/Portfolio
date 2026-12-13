@@ -74,23 +74,56 @@ function TypingLine() {
  return <>{text}<span className="typing-caret">|</span></>;
 }
 function ContactForm() {
- const submit=(event:FormEvent<HTMLFormElement>)=>{
+ const [status, setStatus] = useState<'idle'|'sending'|'success'|'error'>('idle');
+ const [feedback, setFeedback] = useState('');
+
+ const submit = async (event: FormEvent<HTMLFormElement>) => {
   event.preventDefault();
-  const values=new FormData(event.currentTarget);
-  const name=String(values.get('from_name')||'').trim();
-  const message=String(values.get('message')||'').trim();
-  if(!name||!message) return;
-  const subject='Portfolio Contact Message from '+name;
-  const body='Name: '+name+'\n\nMessage:\n'+message;
-  const mailto='mailto:jillellaraghunath@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-  window.location.href=mailto;
+  if (status === 'sending') return;
+
+  const form = event.currentTarget;
+  const values = new FormData(form);
+  const payload = {
+   name: String(values.get('name') || '').trim(),
+   email: String(values.get('email') || '').trim(),
+   phone: String(values.get('phone') || '').trim(),
+   message: String(values.get('message') || '').trim(),
+   website: String(values.get('website') || '').trim(),
+  };
+
+  setStatus('sending');
+  setFeedback('');
+
+  try {
+   const response = await fetch('/api/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+   });
+   const result = await response.json();
+
+   if (!response.ok || !result.success) {
+    throw new Error(result.error || 'Unable to send your message. Please try again.');
+   }
+
+   form.reset();
+   setStatus('success');
+   setFeedback('Thank you! Your message has been sent successfully.');
+  } catch (error) {
+   setStatus('error');
+   setFeedback(error instanceof Error ? error.message : 'Something went wrong. Please try again.');
+  }
  };
+
  return <form className="contact-form" onSubmit={submit}>
   <p className="section-label">Send a message</p>
-  <label>Your name<input name="from_name" autoComplete="name" required maxLength={100} placeholder="Your name"/></label>
-  <label>Message<textarea name="message" required rows={4} maxLength={5000} placeholder="Write your message here..."/></label>
-  <button className="button button-primary" type="submit">Send message <ArrowUpRight size={16}/></button>
-  <small>Your email app will open with your message ready to send.</small>
+  <label>Your name<input name="name" autoComplete="name" required maxLength={100} placeholder="Your name"/></label>
+  <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com"/></label>
+  <label>Phone number <span>(optional)</span><input name="phone" type="tel" autoComplete="tel" maxLength={30} placeholder="+91 98765 43210"/></label>
+  <label className="contact-message-field">Message<textarea name="message" required rows={4} maxLength={5000} placeholder="Write your message here..."/></label>
+  <input className="contact-honeypot" name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true"/>
+  <button className="button button-primary" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending...' : 'Send Message'} <ArrowUpRight size={16}/></button>
+  <small className={status === 'error' ? 'contact-feedback is-error' : 'contact-feedback'} role="status" aria-live="polite">{feedback || 'Your details will be sent securely and stored in my contact responses sheet.'}</small>
  </form>;
 }
 function Header({theme,onToggleTheme}:{theme:'dark'|'light';onToggleTheme:()=>void}) {

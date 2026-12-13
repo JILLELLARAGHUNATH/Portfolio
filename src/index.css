@@ -1435,12 +1435,12 @@ a:focus-visible {
 .contact-form{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem;padding-top:1.5rem;border-top:1px solid #ffffff1b}
 .contact-form .section-label{grid-column:1/-1;margin:0}
 .contact-form label{display:grid;gap:.4rem;color:#d9d2e0;font-size:.72rem;font-weight:650}
-.contact-form label:nth-of-type(2){grid-column:1/-1}
+.contact-form .contact-message-field{grid-column:1/-1}
 .contact-form input,.contact-form textarea{width:100%;border:1px solid #ffffff25;border-radius:.7rem;padding:.8rem .9rem;background:#ffffff0b;color:#fff;font:inherit;font-size:.82rem;outline:none}
 .contact-form input:focus,.contact-form textarea:focus{border-color:#c3a1ee;box-shadow:0 0 0 3px #c3a1ee20}
 .contact-form textarea{resize:vertical}
 .contact-form input::placeholder,.contact-form textarea::placeholder{color:#91899c}
-.contact-form button{justify-self:start;border:0;cursor:pointer}
+.contact-form button{justify-self:start;border:0;cursor:pointer}.contact-form button:disabled{opacity:.65;cursor:wait}.contact-form label span{color:#aaa2b3;font-weight:400}.contact-form .contact-honeypot{position:absolute;left:-10000px;width:1px;height:1px;opacity:0}.contact-form .contact-feedback{min-height:1.2rem}.contact-form .contact-feedback.is-error{color:#ff9b9b}
 .contact-form>small{align-self:center;color:#a9a2b2;font-size:.68rem;line-height:1.5}
 .footer-social-links{display:flex;gap:.6rem}
 .footer-social-links a{display:grid;width:2rem;height:2rem;place-items:center;border:1px solid #ffffff1c;border-radius:50%;color:#d6c2ed}
@@ -1486,7 +1486,7 @@ a:focus-visible {
 [data-theme="light"] .footer-brand{color:#273044}
 [data-theme="light"] .theme-toggle{border-color:#cbd1df;background:#ffffffa8;color:#6c4e9b}
 @media(hover:none),(pointer:coarse){.custom-cursor{display:none}}
-@media(max-width:767px){.github-layout{grid-template-columns:1fr}.github-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.github-stat{align-items:flex-start;flex-direction:column;gap:.25rem;padding:.85rem}.github-stat strong{font-size:1.35rem}.github-stat span{font-size:.65rem}.contact-form{grid-template-columns:1fr}.contact-form label:nth-of-type(3){grid-column:auto}.header-actions{margin-left:auto;margin-right:.65rem}}
+@media(max-width:767px){.github-layout{grid-template-columns:1fr}.github-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.github-stat{align-items:flex-start;flex-direction:column;gap:.25rem;padding:.85rem}.github-stat strong{font-size:1.35rem}.github-stat span{font-size:.65rem}.contact-form{grid-template-columns:1fr}.contact-form .contact-message-field{grid-column:auto}.header-actions{margin-left:auto;margin-right:.65rem}}
 @media(max-width:420px){.github-stats{grid-template-columns:1fr}.github-stat{align-items:center;flex-direction:row}.project-card-actions{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.ambient-background span,.typing-caret{animation:none!important}.project-modal{animation:none}}
 
