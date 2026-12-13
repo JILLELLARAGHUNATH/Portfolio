@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import emailjs from '@emailjs/browser';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import {
@@ -24,21 +23,6 @@ import {
   X,
 } from 'lucide-react';
 
-declare global {
-  interface Window {
-    turnstile?: {
-      render: (container: HTMLElement, options: {
-        sitekey: string;
-        callback: (token: string) => void;
-        'expired-callback'?: () => void;
-        'error-callback'?: () => void;
-        theme?: 'auto' | 'light' | 'dark';
-      }) => string;
-      reset: (widgetId?: string) => void;
-      remove: (widgetId: string) => void;
-    };
-  }
-}
 const navigation = [
   { label: 'About', href: '#about' },
   { label: 'Experience', href: '#experience' },
@@ -90,101 +74,23 @@ function TypingLine() {
  return <>{text}<span className="typing-caret">|</span></>;
 }
 function ContactForm() {
- const [status,setStatus]=useState<'idle'|'sending'|'success'|'error'>('idle');
- const [feedback,setFeedback]=useState('');
- const [turnstileToken,setTurnstileToken]=useState('');
- const turnstileRef=useRef<HTMLDivElement>(null);
- const widgetIdRef=useRef<string>('');
- const siteKey=import.meta.env.VITE_TURNSTILE_SITE_KEY;
- const emailServiceId=import.meta.env.VITE_EMAILJS_SERVICE_ID;
- const emailTemplateId=import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
- const emailPublicKey=import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-
- useEffect(()=>{
-  if(!siteKey||!turnstileRef.current) return;
-  let cancelled=false;
-  const renderWidget=()=>{
-   if(cancelled||!window.turnstile||!turnstileRef.current||widgetIdRef.current) return;
-   widgetIdRef.current=window.turnstile.render(turnstileRef.current,{
-    sitekey:siteKey,
-    theme:'auto',
-    callback:(token)=>setTurnstileToken(token),
-    'expired-callback':()=>setTurnstileToken(''),
-    'error-callback':()=>setTurnstileToken(''),
-   });
-  };
-  let script=document.querySelector<HTMLScriptElement>('script[data-cloudflare-turnstile]');
-  if(!script){
-   script=document.createElement('script');
-   script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-   script.async=true;
-   script.defer=true;
-   script.dataset.cloudflareTurnstile='true';
-   document.head.appendChild(script);
-  }
-  script.addEventListener('load',renderWidget);
-  renderWidget();
-  return()=>{
-   cancelled=true;
-   script?.removeEventListener('load',renderWidget);
-   if(widgetIdRef.current&&window.turnstile){window.turnstile.remove(widgetIdRef.current);widgetIdRef.current='';}
-  };
- },[siteKey]);
-
- const submit=async(event:FormEvent<HTMLFormElement>)=>{
+ const submit=(event:FormEvent<HTMLFormElement>)=>{
   event.preventDefault();
-  if(status==='sending') return;
-  const form=event.currentTarget;
-  const values=new FormData(form);
-  if(String(values.get('website')||'')) return;
-  if(!siteKey){setStatus('error');setFeedback('The security check is not configured yet. Please email me directly at jillellaraghunath@gmail.com.');return;}
-  if(!turnstileToken){setStatus('error');setFeedback('Please wait for the security check to complete, then try again.');return;}
-  setStatus('sending');setFeedback('');
-  try{
-   const response=await fetch('/api/contact',{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({
-     from_name:String(values.get('from_name')||''),
-     reply_to:String(values.get('reply_to')||''),
-     message:String(values.get('message')||''),
-     website:String(values.get('website')||''),
-     token:turnstileToken,
-    }),
-   });
-   const result=await response.json().catch(()=>({}));
-   if(!response.ok) throw new Error(result.error||'Unable to verify the security check.');
-   if(result.send!==false){
-    if(!emailServiceId||!emailTemplateId||!emailPublicKey) throw new Error('The email service is not configured. Please email me directly at jillellaraghunath@gmail.com.');
-    await emailjs.send(emailServiceId,emailTemplateId,{
-     from_name:String(values.get('from_name')||''),
-     reply_to:String(values.get('reply_to')||''),
-     message:String(values.get('message')||''),
-    },emailPublicKey);
-   }
-   form.reset();
-   setTurnstileToken('');
-   if(widgetIdRef.current) window.turnstile?.reset(widgetIdRef.current);
-   setStatus('success');
-   setFeedback('Message sent successfully. Thank you for reaching out!');
-  }catch(error){
-   console.error('Contact form submission failed:',error);
-   setTurnstileToken('');
-   if(widgetIdRef.current) window.turnstile?.reset(widgetIdRef.current);
-   setStatus('error');
-   setFeedback(error instanceof Error?error.message:'Your message could not be sent. Please try again or email me directly.');
-  }
+  const values=new FormData(event.currentTarget);
+  const name=String(values.get('from_name')||'').trim();
+  const message=String(values.get('message')||'').trim();
+  if(!name||!message) return;
+  const subject='Portfolio Contact Message from '+name;
+  const body='Name: '+name+'\n\nMessage:\n'+message;
+  const mailto='mailto:jillellaraghunath@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  window.location.href=mailto;
  };
  return <form className="contact-form" onSubmit={submit}>
   <p className="section-label">Send a message</p>
   <label>Your name<input name="from_name" autoComplete="name" required maxLength={100} placeholder="Your name"/></label>
-  <label>Email address<input name="reply_to" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com"/></label>
-  <label>Message<textarea name="message" required rows={4} maxLength={5000} placeholder="Tell me about your project or opportunity."/></label>
-  <input className="contact-honeypot" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true"/>
-  <div ref={turnstileRef} className="turnstile-container" aria-label="Spam protection verification"/>
-  <button className="button button-primary" type="submit" disabled={status==='sending'||!turnstileToken}>{status==='sending'?'Sending...':'Send message'} <ArrowUpRight size={16}/></button>
-  {feedback&&<p className={'form-feedback '+(status==='error'?'form-feedback-error':'')} role="status" aria-live="polite">{feedback}</p>}
-  <small>Your message will be sent directly to my email. Your details are used only to respond to your enquiry.</small>
+  <label>Message<textarea name="message" required rows={4} maxLength={5000} placeholder="Write your message here..."/></label>
+  <button className="button button-primary" type="submit">Send message <ArrowUpRight size={16}/></button>
+  <small>Your email app will open with your message ready to send.</small>
  </form>;
 }
 function Header({theme,onToggleTheme}:{theme:'dark'|'light';onToggleTheme:()=>void}) {
