@@ -39,8 +39,9 @@ function App() {
   useEffect(()=>{document.documentElement.dataset.theme=theme;try{window.localStorage.setItem('raghunath-portfolio-theme',theme)}catch{/* local storage is optional */}},[theme]);
   useEffect(()=>{const update=()=>{const max=document.documentElement.scrollHeight-window.innerHeight;setProgress(max>0?window.scrollY/max*100:0)};update();window.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);return()=>{window.removeEventListener('scroll',update);window.removeEventListener('resize',update)}},[]);
   return (
-    <div className="portfolio-shell min-h-screen overflow-hidden" data-theme={theme}>
+    <>
       <a className="skip-link" href="#main">Skip to content</a>
+      <div className="portfolio-shell min-h-screen overflow-hidden" data-theme={theme}>
       <ScrollProgress progress={progress}/><AmbientBackground/><CustomCursor/>
       <Header theme={theme} onToggleTheme={()=>setTheme(v=>v==='dark'?'light':'dark')}/>
       <main id="main">
@@ -55,7 +56,8 @@ function App() {
         <Contact />
       </main>
       <Footer />
-    </div>
+      </div>
+    </>
   );
 }
 
