@@ -123,7 +123,7 @@ function ContactForm() {
   <label className="contact-message-field">Message<textarea name="message" required rows={4} maxLength={5000} placeholder="Write your message here..."/></label>
   <input className="contact-honeypot" name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true"/>
   <button className="button button-primary" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending...' : 'Send Message'} <ArrowUpRight size={16}/></button>
-  <small className={status === 'error' ? 'contact-feedback is-error' : 'contact-feedback'} role="status" aria-live="polite">{feedback || 'Your details will be sent securely and stored in my contact responses sheet.'}</small>
+  {feedback && <div className={`contact-feedback ${status === 'error' ? 'is-error' : 'is-success'}`} role="status" aria-live="polite">{status === 'success' && <CheckCircle2 size={22} aria-hidden="true"/>}<span>{feedback}</span></div>}
  </form>;
 }
 function Header({theme,onToggleTheme}:{theme:'dark'|'light';onToggleTheme:()=>void}) {

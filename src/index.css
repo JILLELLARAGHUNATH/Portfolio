@@ -1440,7 +1440,7 @@ a:focus-visible {
 .contact-form input:focus,.contact-form textarea:focus{border-color:#c3a1ee;box-shadow:0 0 0 3px #c3a1ee20}
 .contact-form textarea{resize:vertical}
 .contact-form input::placeholder,.contact-form textarea::placeholder{color:#91899c}
-.contact-form button{justify-self:start;border:0;cursor:pointer}.contact-form button:disabled{opacity:.65;cursor:wait}.contact-form label span{color:#aaa2b3;font-weight:400}.contact-form .contact-honeypot{position:absolute;left:-10000px;width:1px;height:1px;opacity:0}.contact-form .contact-feedback{min-height:1.2rem}.contact-form .contact-feedback.is-error{color:#ff9b9b}
+.contact-form button{justify-self:start;border:0;cursor:pointer}.contact-form button:disabled{opacity:.65;cursor:wait}.contact-form label span{color:#aaa2b3;font-weight:400}.contact-form .contact-honeypot{position:absolute;left:-10000px;width:1px;height:1px;opacity:0}.contact-form .contact-feedback{grid-column:1/-1;display:flex;align-items:center;gap:.75rem;width:100%;min-height:3.75rem;padding:1rem 1.15rem;border:1px solid #65d6a45c;border-radius:.9rem;background:linear-gradient(110deg,#1b9b681f,#55d6a30d);color:#a9f2cc;font-size:.9rem;font-weight:650;line-height:1.55;box-shadow:0 8px 28px #00000018}.contact-form .contact-feedback svg{flex:none;color:#69e0a7}.contact-form .contact-feedback.is-error{border-color:#ff9b9b66;background:#ff777714;color:#ffb0b0}.contact-form .contact-feedback.is-error svg{color:#ff9b9b}
 .contact-form>small{align-self:center;color:#a9a2b2;font-size:.68rem;line-height:1.5}
 .footer-social-links{display:flex;gap:.6rem}
 .footer-social-links a{display:grid;width:2rem;height:2rem;place-items:center;border:1px solid #ffffff1c;border-radius:50%;color:#d6c2ed}
@@ -1688,3 +1688,6 @@ html, body { max-width: 100%; overflow-x: clip; }
   }
 }
 
+
+[data-theme="light"] .contact-form .contact-feedback.is-success{border-color:#16a36a45;background:linear-gradient(110deg,#16a36a14,#16a36a08);color:#176b49}
+[data-theme="light"] .contact-form .contact-feedback.is-success svg{color:#15945f}
