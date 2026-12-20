@@ -1871,3 +1871,132 @@ html, body { max-width: 100%; overflow-x: clip; }
     overflow-wrap: break-word;
   }
 }
+
+/* Brand-accurate social marks and clearer interactive controls. */
+.contact-links a,
+.project-github-button,
+.footer-social-links a {
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.contact-links a > svg:first-child,
+.project-github-button > svg,
+.footer-social-links svg {
+  flex: none;
+  display: block;
+  width: 1.2rem;
+  height: 1.2rem;
+  stroke-width: 2;
+}
+
+.contact-links a[href*="github.com"] > svg:first-child,
+.project-github-button > svg,
+.footer-social-links a[aria-label="GitHub"] svg {
+  color: #f0f0f0;
+}
+
+.contact-links a[href*="linkedin.com"] > svg:first-child,
+.footer-social-links a[aria-label="LinkedIn"] svg {
+  color: #0a66c2;
+}
+
+.contact-links a[href*="github.com"],
+.contact-links a[href*="linkedin.com"] {
+  font-weight: 650;
+}
+
+.contact-links a[href*="github.com"] > svg:first-child,
+.contact-links a[href*="linkedin.com"] > svg:first-child {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.project-github-button {
+  color: #24292f;
+  font-weight: 700;
+}
+
+.footer-social-links a {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.7rem;
+  background: #ffffff0a;
+}
+
+.footer-social-links a:hover {
+  transform: translateY(-2px);
+  border-color: #bda1e8;
+  background: #ffffff16;
+}
+
+/* Keep body copy, labels and secondary information readable in both themes. */
+.section-description,
+.about-copy p,
+.project-description,
+.achievement-card p,
+.fact-card p,
+.certification-card small {
+  line-height: 1.7;
+}
+
+.section-label {
+  color: #7954b5;
+}
+
+.section-dark .section-label {
+  color: #d1b6f5;
+}
+
+.section-dark .skill-card li,
+.section-dark .experience-stack li {
+  color: #e5deed;
+}
+
+.nav-link,
+.mobile-nav-link {
+  font-weight: 550;
+}
+
+button,
+a {
+  text-underline-offset: 0.2em;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline-width: 3px;
+  outline-offset: 3px;
+}
+
+[data-theme="light"] .contact-links a[href*="github.com"] > svg:first-child,
+[data-theme="light"] .footer-social-links a[aria-label="GitHub"] svg {
+  color: #24292f;
+}
+
+[data-theme="light"] .contact-links a[href*="linkedin.com"] > svg:first-child,
+[data-theme="light"] .footer-social-links a[aria-label="LinkedIn"] svg {
+  color: #0a66c2;
+}
+
+[data-theme="light"] .project-github-button {
+  border-color: #d5d9e1;
+  background: #f3f5f8;
+  color: #24292f;
+}
+
+[data-theme="light"] .project-github-button:hover {
+  border-color: #aeb8c6;
+  background: #e9edf2;
+}
+
+[data-theme="light"] .footer-social-links a {
+  border-color: #cbd1df;
+  background: #f8f9fc;
+}
+
+[data-theme="light"] .footer-social-links a:hover {
+  border-color: #9a7bc6;
+  background: #fff;
+}
