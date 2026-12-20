@@ -7,9 +7,7 @@ import {
   Award,
   Briefcase,
   Code2,
-  Github,
   GraduationCap,
-  Linkedin,
   Mail,
   Menu,
   Moon,
@@ -22,6 +20,11 @@ import {
   UsersRound,
   X,
 } from 'lucide-react';
+import { siGithub } from 'simple-icons';
+
+const siLinkedin = {
+  path: 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.35V9h3.414v1.561h.049c.476-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM3.555 20.452h3.564V9H3.555v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0z',
+};
 
 const navigation = [
   { label: 'About', href: '#about' },
@@ -61,6 +64,14 @@ function App() {
   );
 }
 
+
+function BrandIcon({ icon, size = 18 }: { icon: { path: string }; size?: number }) {
+  return (
+    <svg aria-hidden="true" focusable="false" width={size} height={size} viewBox="0 0 24 24" fill="currentColor" role="img">
+      <path d={icon.path} />
+    </svg>
+  );
+}
 
 function ScrollProgress({progress}:{progress:number}) { return <div className="scroll-progress" aria-hidden="true"><span style={{width:progress+'%'}}/></div>; }
 function AmbientBackground() { return <div className="ambient-background" aria-hidden="true"><span/><span/><span/></div>; }
@@ -773,7 +784,7 @@ function ProjectCard({ project, index, onOpen }: { project: Project; index: numb
         )}
         <div className="project-card-actions">
           <button className="project-details-button" onClick={onOpen} type="button">View project details <ArrowUpRight size={15}/></button>
-          {!isPrivate && project.repository && <a className="project-link project-github-button" href={project.repository} rel="noopener noreferrer" target="_blank"><Github size={15}/> GitHub</a>}
+          {!isPrivate && project.repository && <a className="project-link project-github-button" href={project.repository} rel="noopener noreferrer" target="_blank"><BrandIcon icon={siGithub} size={16} /> GitHub</a>}
           {!isPrivate && project.liveDemo && <a className="project-link project-github-button" href={project.liveDemo} rel="noopener noreferrer" target="_blank">Live demo <ExternalLink size={14}/></a>}
         </div>
       </div>
@@ -791,7 +802,7 @@ function ProjectModal({project,onClose}:{project:Project;onClose:()=>void}) {
       <p className="section-label">{isPrivate?'Private / Confidential':'Project overview'}</p><h3 id="project-modal-title">{project.title}</h3><p>{project.description}</p>
       {'technologies' in project && <div className="modal-block"><strong>Technologies</strong><span>{project.technologies}</span></div>}
       <div className="modal-block"><strong>Key features</strong><ul>{features?.map(item=><li key={item}>{item}</li>)}</ul></div>
-      {isPrivate?<p className="modal-confidential-note">This project is described at a high level. Source code and internal materials are confidential.</p>:<div className="project-card-actions">{project.repository&&<a className="button button-primary" href={project.repository} target="_blank" rel="noopener noreferrer"><Github size={16}/> Source code</a>}{project.liveDemo&&<a className="button button-secondary modal-demo-link" href={project.liveDemo} target="_blank" rel="noopener noreferrer">Live demo <ExternalLink size={15}/></a>}</div>}
+      {isPrivate?<p className="modal-confidential-note">This project is described at a high level. Source code and internal materials are confidential.</p>:<div className="project-card-actions">{project.repository&&<a className="button button-primary" href={project.repository} target="_blank" rel="noopener noreferrer"><BrandIcon icon={siGithub} size={17} /> Source code</a>}{project.liveDemo&&<a className="button button-secondary modal-demo-link" href={project.liveDemo} target="_blank" rel="noopener noreferrer">Live demo <ExternalLink size={15}/></a>}</div>}
     </section>
   </div>;
 }
@@ -1030,7 +1041,7 @@ function Contact() {
               rel="noopener noreferrer"
               target="_blank"
             >
-              <Github aria-hidden="true" size={18} />
+              <BrandIcon icon={siGithub} size={19} />
               <span>GitHub</span>
               <ArrowUpRight aria-hidden="true" size={15} />
             </a>
@@ -1039,7 +1050,7 @@ function Contact() {
               rel="noopener noreferrer"
               target="_blank"
             >
-              <Linkedin aria-hidden="true" size={18} />
+              <BrandIcon icon={siLinkedin} size={19} />
               <span>LinkedIn</span>
               <ArrowUpRight aria-hidden="true" size={15} />
             </a>
@@ -1061,7 +1072,7 @@ function Footer() {
         </a>
         <p>© {new Date().getFullYear()} Raghunath Jillella</p>
         <a className="back-to-top" href="#home">Back to top <ArrowUpRight aria-hidden="true" size={14}/></a>
-        <span className="footer-social-links"><a href="https://github.com/JILLELLARAGHUNATH" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Github size={16}/></a><a href="https://www.linkedin.com/in/raghunath-jillella-a69555268/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin size={16}/></a></span>
+        <span className="footer-social-links"><a href="https://github.com/JILLELLARAGHUNATH" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><BrandIcon icon={siGithub} size={17} /></a><a href="https://www.linkedin.com/in/raghunath-jillella-a69555268/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><BrandIcon icon={siLinkedin} size={17} /></a></span>
       </div>
     </footer>
   );
