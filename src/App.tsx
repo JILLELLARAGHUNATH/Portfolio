@@ -1027,7 +1027,7 @@ function Contact() {
           </div>
           <div className="contact-links">
             <a href="mailto:jillellaraghunath@gmail.com">
-              <Mail aria-hidden="true" size={18} />
+              <Mail aria-hidden="true" size={19} />
               <span>jillellaraghunath@gmail.com</span>
               <ArrowUpRight aria-hidden="true" size={15} />
             </a>
