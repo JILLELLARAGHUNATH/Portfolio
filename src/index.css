@@ -1,4 +1,4 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -2000,3 +2000,63 @@ textarea:focus-visible {
   border-color: #9a7bc6;
   background: #fff;
 }
+
+/* Clean, unboxed icons and a restrained professional palette. */
+.contact-links a { border: 0; border-radius: .35rem; background: transparent; padding-inline: .15rem; }
+.contact-links a:hover { border-color: transparent; background: #ffffff0a; }
+.footer-social-links a { width: 2.25rem; height: 2.25rem; border: 0; border-radius: .35rem; background: transparent; }
+.footer-social-links a:hover { border: 0; background: #ffffff12; }
+.contact-links a[href^="mailto:"] > svg:first-child,
+.contact-links a[href^="tel:"] > svg:first-child { color: #dce5ef; }
+
+:root {
+  --ink: #172033;
+  --muted: #596579;
+  --paper: #f5f7fa;
+  --white: #f8fafc;
+  --night: #111827;
+  --line: #dce2ea;
+  --violet: #52749b;
+  --pink: #7892ad;
+}
+.portfolio-shell { color: #172033; background: #f5f7fa; }
+.site-header, .mobile-navigation, .site-footer { background-color: #111827; }
+.brand-monogram { border-color: #52647b; background: #26364b; color: #f8fafc; }
+.nav-link, .mobile-nav-link { color: #d5deea; }
+.nav-link:hover, .nav-link:focus-visible { color: #fff; }
+.hero-section {
+  background: radial-gradient(ellipse at 78% 53%, #33465b55 0%, transparent 31rem), radial-gradient(ellipse at 12% 2%, #26364b66 0%, transparent 30rem), #111827;
+  color: #f8fafc;
+}
+.eyebrow, .section-label { color: #91abc7; }
+.hero-section p, .hero-section .hero-description { color: #d4dce7; }
+.section-dark { background: #172131; color: #f1f5f9; }
+.section-dark p, .section-dark li, .section-dark .skill-card li, .section-dark .experience-stack li { color: #d5deea; }
+.section-dark .section-label, .section-dark .eyebrow { color: #9bb4cf; }
+.section-light, .section-light .container { color: #172033; }
+.section-light p, .section-light li { color: #526075; }
+
+[data-theme="light"] .hero-section {
+  background: radial-gradient(ellipse at 78% 53%, #dce5ef 0%, transparent 31rem), linear-gradient(135deg, #f8fafc, #e9eef4);
+  color: #172033;
+}
+[data-theme="light"] .hero-section p, [data-theme="light"] .hero-section .hero-description { color: #435168; }
+[data-theme="light"] .eyebrow, [data-theme="light"] .section-label { color: #486581; }
+[data-theme="light"] .section-dark { background: #e9eef4; color: #172033; }
+[data-theme="light"] .section-dark p, [data-theme="light"] .section-dark li,
+[data-theme="light"] .section-dark .skill-card li, [data-theme="light"] .section-dark .experience-stack li { color: #435168; }
+[data-theme="light"] .section-dark .section-label, [data-theme="light"] .section-dark .eyebrow { color: #486581; }
+[data-theme="light"] .site-header, [data-theme="light"] .mobile-navigation, [data-theme="light"] .site-footer { background-color: #172131; }
+[data-theme="light"] .contact-links a { color: #344256; }
+[data-theme="light"] .contact-links a[href^="mailto:"] > svg:first-child,
+[data-theme="light"] .contact-links a[href^="tel:"] > svg:first-child { color: #344256; }
+[data-theme="light"] .site-footer p { color: #c5cfdb; }
+[data-theme="light"] .skill-card, [data-theme="light"] .experience-card,
+[data-theme="light"] .education-card, [data-theme="light"] .certification-card,
+[data-theme="light"] .project-card, [data-theme="light"] .achievement-card {
+  border-color: #d8e0e9; background-color: #fff; color: #172033;
+}
+[data-theme="light"] .skill-card p, [data-theme="light"] .experience-card p,
+[data-theme="light"] .education-card p, [data-theme="light"] .certification-card p,
+[data-theme="light"] .project-card p, [data-theme="light"] .achievement-card p { color: #526075; }
+.portfolio-shell p, .portfolio-shell li { text-wrap: pretty; }
