@@ -4,6 +4,18 @@ A responsive personal portfolio built with React, TypeScript, Vite, and Tailwind
 
 **Live website:** https://raghunath-jillella.vercel.app/
 
+## Project visual previews
+
+The repository includes illustrative project artwork for selected portfolio projects. These visuals are design previews, not captured application screenshots.
+
+| Expense Tracker | Workforce Operations |
+|---|---|
+| ![Expense tracker illustrative preview](public/project-images/expense-tracker.svg) | ![Workforce operations illustrative preview](public/project-images/employee-operations.svg) |
+
+**Document workflow**
+
+![Document workflow illustrative preview](public/project-images/document-workflow.svg)
+
 ## Features
 
 - Responsive layout for desktop and mobile.
