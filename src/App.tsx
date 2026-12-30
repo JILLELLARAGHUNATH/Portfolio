@@ -127,10 +127,12 @@ function ContactForm({ servicesPage = false }: { servicesPage?: boolean }) {
    name: String(values.get('name') || '').trim(),
    email: String(values.get('email') || '').trim(),
    phone: String(values.get('phone') || '').trim(),
+   role: String(values.get('role') || '').trim(),
    company: String(values.get('company') || '').trim(),
    service: String(values.get('service') || '').trim(),
    budget: String(values.get('budget') || '').trim(),
    message: String(values.get('message') || '').trim(),
+   servicesPage,
    website: String(values.get('website') || '').trim(),
   };
 
@@ -162,11 +164,12 @@ function ContactForm({ servicesPage = false }: { servicesPage?: boolean }) {
   <p className="section-label">Send a message</p>
   <label>Your name<input name="name" autoComplete="name" required maxLength={100} placeholder="Your name"/></label>
   <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com"/></label>
-  <label>Phone number <span>(optional)</span><input name="phone" type="tel" autoComplete="tel" maxLength={30} placeholder="+91 98765 43210"/></label>
+  <label>Phone number{!servicesPage && <span> (optional)</span>}<input name="phone" type="tel" autoComplete="tel" required={servicesPage} maxLength={30} placeholder="+91 98765 43210"/></label>
   {servicesPage && <>
+   <label>Your current status<select name="role" required defaultValue=""><option value="" disabled>Select your current status</option><option>Student</option><option>Working professional</option><option>Freelancer</option><option>Business owner / Entrepreneur</option><option>Job seeker</option><option>Other</option></select></label>
    <label>Company / Organization <span>(optional)</span><input name="company" autoComplete="organization" maxLength={150} placeholder="Your company or organization"/></label>
    <label>Service required<select name="service" required defaultValue=""><option value="" disabled>Select a service</option><option>Website Development</option><option>Business Automation</option><option>Custom Web Applications</option><option>API &amp; System Integration</option><option>Other / Not sure yet</option></select></label>
-   <label>Estimated project budget <span>(optional)</span><select name="budget" defaultValue=""><option value="">Select a budget range</option><option>Below ₹10,000</option><option>₹10,000 – ₹25,000</option><option>₹25,000 – ₹50,000</option><option>₹50,000 – ₹1,00,000</option><option>Above ₹1,00,000</option><option>Not decided yet</option></select></label>
+   <label>Estimated project budget<select name="budget" required defaultValue=""><option value="" disabled>Select a budget range</option><option>Below ₹10,000</option><option>₹10,000 – ₹25,000</option><option>₹25,000 – ₹50,000</option><option>₹50,000 – ₹1,00,000</option><option>Above ₹1,00,000</option><option>Not decided yet</option></select></label>
   </>}
   <label className="contact-message-field">{servicesPage ? 'Project details / Requirements' : 'Message'}<textarea name="message" required rows={4} maxLength={5000} placeholder={servicesPage ? 'Tell me about your project, goals, features and expected timeline...' : 'Write your message here...'}/></label>
   <input className="contact-honeypot" name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true"/>
