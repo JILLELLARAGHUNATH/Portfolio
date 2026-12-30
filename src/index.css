@@ -2062,55 +2062,61 @@ textarea:focus-visible {
 .portfolio-shell p, .portfolio-shell li { text-wrap: pretty; }
 
 
-/* Floating Buy Me A Coffee badge — fixed at the upper-right edge. */
+/* Floating Buy Me A Coffee: compact icon that expands on hover/focus. */
 .coffee-support {
   position: fixed;
-  top: 6.5rem;
-  right: max(1.15rem, env(safe-area-inset-right));
-  z-index: 60;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 100;
   display: inline-flex;
   align-items: center;
-  gap: .72rem;
-  min-height: 4.15rem;
-  padding: .62rem .9rem .62rem .65rem;
-  border: 1px solid #ffffff24;
-  border-radius: 1.1rem;
+  justify-content: flex-start;
+  gap: 0;
+  width: 3.65rem;
+  height: 3.65rem;
+  min-height: 3.65rem;
+  padding: .38rem;
+  overflow: hidden;
+  border: 1px solid #f3c66b70;
+  border-radius: 999px;
   background: linear-gradient(145deg, #292929f5, #171717f5);
   color: #f8f5ed;
-  box-shadow: 0 12px 34px #00000045, inset 0 1px 0 #ffffff18;
+  box-shadow: 0 10px 30px #00000050, inset 0 1px 0 #ffffff20;
   text-decoration: none;
-  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+  white-space: nowrap;
+  transition: width 300ms cubic-bezier(.2,.8,.2,1), border-radius 300ms ease,
+    padding 300ms ease, box-shadow 220ms ease, transform 220ms ease;
   isolation: isolate;
 }
 .coffee-support::before {
   position: absolute;
   z-index: -1;
-  inset: -1px;
+  inset: 0;
   border-radius: inherit;
-  background: linear-gradient(135deg, #f8c66b55, transparent 58%);
+  background: linear-gradient(135deg, #f8c66b45, transparent 65%);
   content: "";
-  opacity: .75;
   pointer-events: none;
 }
-.coffee-support:hover {
-  transform: translateX(-4px);
-  border-color: #e8b95e99;
-  box-shadow: 0 16px 42px #00000055, 0 0 24px #e8b95e20;
-}
-.coffee-support:active { transform: translateX(-2px) scale(.98); }
 .coffee-support-icon {
   display: grid;
-  width: 2.85rem;
-  height: 2.85rem;
+  width: 2.8rem;
+  height: 2.8rem;
   flex: none;
   place-items: center;
-  border: 1px solid #f3c66b65;
-  border-radius: .85rem;
+  border-radius: 50%;
   background: linear-gradient(145deg, #ffdc91, #e9a936);
   color: #292017;
-  box-shadow: inset 0 1px 0 #ffffff80, 0 5px 13px #00000035;
+  box-shadow: inset 0 1px 0 #ffffff80, 0 4px 12px #00000035;
 }
-.coffee-support-copy { display: grid; gap: .22rem; white-space: nowrap; }
+.coffee-support-copy {
+  display: grid;
+  gap: .22rem;
+  max-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-width 300ms ease, margin 300ms ease, opacity 180ms ease;
+}
 .coffee-support-copy small {
   color: #d9b96f;
   font-size: .56rem;
@@ -2125,23 +2131,55 @@ textarea:focus-visible {
   letter-spacing: -.015em;
   line-height: 1.2;
 }
-.coffee-support-arrow { flex: none; color: #e8c477; margin-left: .1rem; }
+.coffee-support-arrow {
+  flex: none;
+  width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  color: #e8c477;
+  opacity: 0;
+  transition: width 300ms ease, margin 300ms ease, opacity 180ms ease;
+}
+.coffee-support:hover,
+.coffee-support:focus-visible {
+  width: 13.1rem;
+  padding-inline: .42rem .9rem;
+  border-radius: 1.1rem;
+  box-shadow: 0 16px 42px #00000060, 0 0 24px #e8b95e25;
+  transform: translateY(-3px);
+}
+.coffee-support:hover .coffee-support-copy,
+.coffee-support:focus-visible .coffee-support-copy {
+  max-width: 9rem;
+  margin-left: .65rem;
+  opacity: 1;
+}
+.coffee-support:hover .coffee-support-arrow,
+.coffee-support:focus-visible .coffee-support-arrow {
+  width: 1rem;
+  margin-left: auto;
+  opacity: 1;
+}
+.coffee-support:active { transform: scale(.97); }
 @media (max-width: 540px) {
   .coffee-support {
-    top: 5.5rem;
-    right: max(.65rem, env(safe-area-inset-right));
+    right: max(.85rem, env(safe-area-inset-right));
+    bottom: max(.85rem, env(safe-area-inset-bottom));
+    width: 3.35rem;
+    height: 3.35rem;
     min-height: 3.35rem;
-    gap: .5rem;
-    padding: .45rem .65rem .45rem .48rem;
-    border-radius: .9rem;
+    padding: .3rem;
   }
-  .coffee-support:hover { transform: translateX(-3px); }
-  .coffee-support:active { transform: scale(.98); }
-  .coffee-support-icon { width: 2.35rem; height: 2.35rem; border-radius: .68rem; }
-  .coffee-support-copy small { font-size: .48rem; }
-  .coffee-support-copy strong { font-size: .68rem; }
+  .coffee-support-icon { width: 2.65rem; height: 2.65rem; }
+  .coffee-support:hover,
+  .coffee-support:focus-visible {
+    width: min(12.5rem, calc(100vw - 1.7rem));
+  }
+  .coffee-support-copy small { font-size: .49rem; }
+  .coffee-support-copy strong { font-size: .72rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .coffee-support { transition: none; }
-  .coffee-support:hover, .coffee-support:active { transform: none; }
+  .coffee-support,
+  .coffee-support-copy,
+  .coffee-support-arrow { transition: none; }
 }
