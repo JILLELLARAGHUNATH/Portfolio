@@ -23,6 +23,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   const name = String(data.name || '').trim();
   const email = String(data.email || '').trim();
   const phone = String(data.phone || '').trim();
+  const role = String(data.role || '').trim();
+  const servicesPage = data.servicesPage === true;
   const company = String(data.company || '').trim();
   const service = String(data.service || '').trim();
   const budget = String(data.budget || '').trim();
@@ -35,8 +37,9 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
   if (
     !name || !email || !message ||
+    (servicesPage && (!phone || !role || !service || !budget)) ||
     name.length > 100 || email.length > 254 ||
-    phone.length > 30 || company.length > 150 || service.length > 100 || budget.length > 100 || message.length > 5000 ||
+    phone.length > 30 || role.length > 100 || company.length > 150 || service.length > 100 || budget.length > 100 || message.length > 5000 ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
   ) {
     return res.status(400).json({ success: false, error: 'Please check your name, email and message.' });
@@ -46,7 +49,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const upstream = await fetch(appsScriptUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ name, email, phone, company, service, budget, message, website }),
+      body: JSON.stringify({ name, email, phone, role, company, service, budget, message, website }),
       redirect: 'follow',
     });
 
