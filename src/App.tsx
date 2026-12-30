@@ -54,7 +54,7 @@ function App() {
         {isServicesPage ? (
           <>
             <Services />
-            <Contact />
+            <Contact servicesPage />
           </>
         ) : (
           <>
@@ -113,7 +113,7 @@ function TypingLine() {
  useEffect(()=>{let n=0;let deleting=false;const timer=window.setInterval(()=>{const role=roles[index];if(!deleting){n++;setText(role.slice(0,n));if(n>=role.length)deleting=true}else{n--;setText(role.slice(0,n));if(n<=0){deleting=false;setIndex(v=>(v+1)%roles.length)}}},deleting?55:95);return()=>window.clearInterval(timer)},[index,roles]);
  return <>{text}<span className="typing-caret">|</span></>;
 }
-function ContactForm() {
+function ContactForm({ servicesPage = false }: { servicesPage?: boolean }) {
  const [status, setStatus] = useState<'idle'|'sending'|'success'|'error'>('idle');
  const [feedback, setFeedback] = useState('');
 
@@ -127,6 +127,9 @@ function ContactForm() {
    name: String(values.get('name') || '').trim(),
    email: String(values.get('email') || '').trim(),
    phone: String(values.get('phone') || '').trim(),
+   company: String(values.get('company') || '').trim(),
+   service: String(values.get('service') || '').trim(),
+   budget: String(values.get('budget') || '').trim(),
    message: String(values.get('message') || '').trim(),
    website: String(values.get('website') || '').trim(),
   };
@@ -160,7 +163,12 @@ function ContactForm() {
   <label>Your name<input name="name" autoComplete="name" required maxLength={100} placeholder="Your name"/></label>
   <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com"/></label>
   <label>Phone number <span>(optional)</span><input name="phone" type="tel" autoComplete="tel" maxLength={30} placeholder="+91 98765 43210"/></label>
-  <label className="contact-message-field">Message<textarea name="message" required rows={4} maxLength={5000} placeholder="Write your message here..."/></label>
+  {servicesPage && <>
+   <label>Company / Organization <span>(optional)</span><input name="company" autoComplete="organization" maxLength={150} placeholder="Your company or organization"/></label>
+   <label>Service required<select name="service" required defaultValue=""><option value="" disabled>Select a service</option><option>Website Development</option><option>Business Automation</option><option>Custom Web Applications</option><option>API &amp; System Integration</option><option>Other / Not sure yet</option></select></label>
+   <label>Estimated project budget <span>(optional)</span><select name="budget" defaultValue=""><option value="">Select a budget range</option><option>Below ₹10,000</option><option>₹10,000 – ₹25,000</option><option>₹25,000 – ₹50,000</option><option>₹50,000 – ₹1,00,000</option><option>Above ₹1,00,000</option><option>Not decided yet</option></select></label>
+  </>}
+  <label className="contact-message-field">{servicesPage ? 'Project details / Requirements' : 'Message'}<textarea name="message" required rows={4} maxLength={5000} placeholder={servicesPage ? 'Tell me about your project, goals, features and expected timeline...' : 'Write your message here...'}/></label>
   <input className="contact-honeypot" name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true"/>
   <button className="button button-primary" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending...' : 'Send Message'} <ArrowUpRight size={16}/></button>
   {feedback && <div className={`contact-feedback ${status === 'error' ? 'is-error' : 'is-success'}`} role="status" aria-live="polite">{status === 'success' && <CheckCircle2 size={22} aria-hidden="true"/>}<span>{feedback}</span></div>}
@@ -1071,17 +1079,16 @@ function Services() {
   );
 }
 
-function Contact() {
+function Contact({ servicesPage = false }: { servicesPage?: boolean }) {
   return (
     <section aria-labelledby="contact-title" className="section contact-section" id="contact">
       <div className="container mx-auto max-w-6xl px-5 sm:px-8">
         <Reveal className="contact-panel">
           <div>
-            <p className="section-label">Contact</p>
-            <h2 id="contact-title">Have a project or opportunity in mind?</h2>
+            <p className="section-label">{servicesPage ? 'Project enquiry' : 'Contact'}</p>
+            <h2 id="contact-title">{servicesPage ? 'Tell me about your project.' : 'Have a project or opportunity in mind?'}</h2>
             <p>
-              I&apos;m open to discussing software opportunities, collaborations,
-              and ideas. Reach out using the contact details below.
+              {servicesPage ? 'Share a few details about what you need. I’ll review your enquiry and get back to you.' : <>I&apos;m open to discussing software opportunities, collaborations, and ideas. Reach out using the contact details below.</>}
             </p>
           </div>
           <div className="contact-links">
@@ -1114,7 +1121,7 @@ function Contact() {
               <ArrowUpRight aria-hidden="true" size={15} />
             </a>
           </div>
-          <ContactForm />
+          <ContactForm servicesPage={servicesPage} />
         </Reveal>
       </div>
     </section>
