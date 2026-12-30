@@ -1059,7 +1059,7 @@ const serviceItems = [
 
 function Services() {
   return (
-    <section aria-labelledby="services-title" className="section section-dark" id="services">
+    <section aria-labelledby="services-title" className="section section-dark services-page-section" id="services">
       <div className="container mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading description="Have a website, workflow, or software idea? I can discuss the requirements and explore a practical solution with you." id="services-title" label="Services" title="What I can help you build." />
         <div className="services-grid">
@@ -1084,7 +1084,7 @@ function Services() {
 
 function Contact({ servicesPage = false }: { servicesPage?: boolean }) {
   return (
-    <section aria-labelledby="contact-title" className="section contact-section" id="contact">
+    <section aria-labelledby="contact-title" className={`section contact-section${servicesPage ? " services-page-contact" : ""}`} id="contact">
       <div className="container mx-auto max-w-6xl px-5 sm:px-8">
         <Reveal className="contact-panel">
           <div>
