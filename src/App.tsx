@@ -264,7 +264,7 @@ function Hero() {
             <img
               alt="Raghunath Jillella"
               height="400"
-              src="/raghunath.jpg"
+              src="/raghunath.jfif"
               width="400"
             />
           </div>
