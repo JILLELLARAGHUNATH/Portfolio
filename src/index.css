@@ -2280,3 +2280,12 @@ textarea:focus-visible {
 [data-theme="light"] .contact-form select { border-color: #e1e1e1; background: #f8f8f8; color: #282828; }
 [data-theme="light"] .contact-form select option { background: #ffffff; color: #282828; }
 .contact-form select:invalid { color: #8c8c8c; }
+
+
+/* Tighter spacing between services and project enquiry on the Services page */
+.services-page-section { padding-bottom: 3rem; }
+.services-page-contact { padding-top: 3rem; }
+@media (max-width: 767px) {
+  .services-page-section { padding-bottom: 2.5rem; }
+  .services-page-contact { padding-top: 2.5rem; }
+}
