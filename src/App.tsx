@@ -59,6 +59,8 @@ function App() {
         <Certifications />
         <Contact />
       </main>
+      <Footer />
+      </div>
       <a
         className="coffee-support"
         href="https://buymeacoffee.com/raghunath"
@@ -73,8 +75,6 @@ function App() {
         </span>
         <ArrowUpRight className="coffee-support-arrow" aria-hidden="true" size={16} />
       </a>
-      <Footer />
-      </div>
     </>
   );
 }
