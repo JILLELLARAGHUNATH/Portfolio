@@ -2261,3 +2261,22 @@ textarea:focus-visible {
   .service-card { padding: 1.15rem; }
   .services-cta { align-items: flex-start; flex-direction: column; }
 }
+
+
+/* Services enquiry form fields */
+.contact-form select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #ffffff25;
+  border-radius: .7rem;
+  padding: .8rem .9rem;
+  background: #242424;
+  color: #ffffff;
+  font: inherit;
+  font-size: .82rem;
+}
+.contact-form select:focus { border-color: #aeaeae; outline: 3px solid #aeaeae20; }
+.contact-form select option { background: #242424; color: #ffffff; }
+[data-theme="light"] .contact-form select { border-color: #e1e1e1; background: #f8f8f8; color: #282828; }
+[data-theme="light"] .contact-form select option { background: #ffffff; color: #282828; }
+.contact-form select:invalid { color: #8c8c8c; }
