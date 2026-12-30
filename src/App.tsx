@@ -33,6 +33,7 @@ const navigation = [
   { label: 'Projects', href: '#projects' },
   { label: 'Achievements', href: '#achievements' },
   { label: 'Skills', href: '#skills' },
+  { label: 'Services', href: '#services' },
   { label: 'Education', href: '#education' },
   { label: 'Contact', href: '#contact' },
 ];
@@ -57,6 +58,7 @@ function App() {
         <Skills />
         <Education />
         <Certifications />
+        <Services />
         <Contact />
       </main>
       <Footer />
@@ -1021,6 +1023,38 @@ function Certifications() {
               )}
             </Reveal>
           ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const serviceItems = [
+  { title: 'Website Development', description: 'Responsive websites for portfolios, small businesses, landing pages, and online stores.', points: ['Business and portfolio websites', 'Responsive layouts', 'E-commerce experiences'], icon: <Code2 aria-hidden="true" size={21} /> },
+  { title: 'Business Automation', description: 'Practical automations that reduce repetitive work and make everyday processes easier.', points: ['Workflow automation', 'Notifications and reports', 'Data processing tasks'], icon: <Activity aria-hidden="true" size={21} /> },
+  { title: 'Custom Web Applications', description: 'Web-based tools tailored to a team’s workflow, with useful dashboards and management features.', points: ['Admin panels and dashboards', 'Employee and task management', 'Database-driven applications'], icon: <Briefcase aria-hidden="true" size={21} /> },
+  { title: 'API & System Integration', description: 'Connect applications and services so information can move between systems more smoothly.', points: ['REST API integration', 'Third-party service connections', 'Backend functionality'], icon: <Activity aria-hidden="true" size={21} /> },
+];
+
+function Services() {
+  return (
+    <section aria-labelledby="services-title" className="section section-dark" id="services">
+      <div className="container mx-auto max-w-6xl px-5 sm:px-8">
+        <SectionHeading description="Have a website, workflow, or software idea? I can discuss the requirements and explore a practical solution with you." id="services-title" label="Services" title="What I can help you build." />
+        <div className="services-grid">
+          {serviceItems.map((service, index) => (
+            <Reveal className="service-card" delay={index * 0.06} key={service.title}>
+              <span className="service-icon">{service.icon}</span>
+              <h3>{service.title}</h3>
+              <p>{service.description}</p>
+              <ul>{service.points.map((point) => <li key={point}>{point}</li>)}</ul>
+              <a className="text-link" href="#contact">Discuss a project <ArrowUpRight aria-hidden="true" size={15} /></a>
+            </Reveal>
+          ))}
+        </div>
+        <div className="services-cta">
+          <p>Have a project in mind? Share what you need and I’ll get back to you.</p>
+          <a className="button button-primary" href="#contact">Start a project <ArrowUpRight aria-hidden="true" size={16} /></a>
         </div>
       </div>
     </section>
