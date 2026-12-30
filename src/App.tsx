@@ -52,7 +52,10 @@ function App() {
       <Header theme={theme} onToggleTheme={()=>setTheme(v=>v==='dark'?'light':'dark')}/>
       <main id="main">
         {isServicesPage ? (
-          <Services />
+          <>
+            <Services />
+            <Contact />
+          </>
         ) : (
           <>
             <Hero />
@@ -183,7 +186,7 @@ function Header({theme,onToggleTheme}:{theme:'dark'|'light';onToggleTheme:()=>vo
         <ul className="hidden items-center gap-7 lg:flex">
           {navigation.map((item) => (
             <li key={item.href}>
-              <a className="nav-link" href={isServicesPage && item.href.startsWith('#') ? `/${item.href}` : item.href}>
+              <a className="nav-link" href={isServicesPage && item.href === '#contact' ? '#contact' : isServicesPage && item.href.startsWith('#') ? `/${item.href}` : item.href}>
                 {item.label}
               </a>
             </li>
@@ -217,7 +220,7 @@ function Header({theme,onToggleTheme}:{theme:'dark'|'light';onToggleTheme:()=>vo
             <li key={item.href}>
               <a
                 className="mobile-nav-link"
-                href={isServicesPage && item.href.startsWith('#') ? `/${item.href}` : item.href}
+                href={isServicesPage && item.href === '#contact' ? '#contact' : isServicesPage && item.href.startsWith('#') ? `/${item.href}` : item.href}
                 onClick={() => setMenuOpen(false)}
               >
                 {item.label}
@@ -1055,13 +1058,13 @@ function Services() {
               <h3>{service.title}</h3>
               <p>{service.description}</p>
               <ul>{service.points.map((point) => <li key={point}>{point}</li>)}</ul>
-              <a className="text-link" href="/#contact">Discuss a project <ArrowUpRight aria-hidden="true" size={15} /></a>
+              <a className="text-link" href="#contact">Discuss a project <ArrowUpRight aria-hidden="true" size={15} /></a>
             </Reveal>
           ))}
         </div>
         <div className="services-cta">
           <p>Have a project in mind? Share what you need and I’ll get back to you.</p>
-          <a className="button button-primary" href="/#contact">Start a project <ArrowUpRight aria-hidden="true" size={16} /></a>
+          <a className="button button-primary" href="#contact">Start a project <ArrowUpRight aria-hidden="true" size={16} /></a>
         </div>
       </div>
     </section>
