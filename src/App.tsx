@@ -66,9 +66,12 @@ function App() {
         rel="noopener noreferrer"
         aria-label="Buy me a coffee — opens my support page in a new tab"
       >
-        <Coffee aria-hidden="true" size={19} />
-        <span>Buy me a coffee</span>
-        <ArrowUpRight aria-hidden="true" size={15} />
+        <span className="coffee-support-icon"><Coffee aria-hidden="true" size={21} /></span>
+        <span className="coffee-support-copy">
+          <small>SUPPORT MY WORK</small>
+          <strong>Buy me a coffee</strong>
+        </span>
+        <ArrowUpRight className="coffee-support-arrow" aria-hidden="true" size={16} />
       </a>
       <Footer />
       </div>
