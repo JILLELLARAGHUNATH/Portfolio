@@ -7,6 +7,7 @@ import {
   Award,
   Briefcase,
   Code2,
+  Coffee,
   GraduationCap,
   Mail,
   Menu,
@@ -58,6 +59,17 @@ function App() {
         <Certifications />
         <Contact />
       </main>
+      <a
+        className="coffee-support"
+        href="https://buymeacoffee.com/raghunath"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Buy me a coffee — opens my support page in a new tab"
+      >
+        <Coffee aria-hidden="true" size={19} />
+        <span>Buy me a coffee</span>
+        <ArrowUpRight aria-hidden="true" size={15} />
+      </a>
       <Footer />
       </div>
     </>
