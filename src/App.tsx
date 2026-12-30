@@ -33,7 +33,7 @@ const navigation = [
   { label: 'Projects', href: '#projects' },
   { label: 'Achievements', href: '#achievements' },
   { label: 'Skills', href: '#skills' },
-  { label: 'Services', href: '#services' },
+  { label: 'Services', href: '/services' },
   { label: 'Education', href: '#education' },
   { label: 'Contact', href: '#contact' },
 ];
@@ -41,6 +41,7 @@ const navigation = [
 function App() {
   const [theme,setTheme]=useState<'dark'|'light'>(()=>{try{return window.localStorage.getItem('raghunath-portfolio-theme')==='light'?'light':'dark'}catch{return 'dark'}});
   const [progress,setProgress]=useState(0);
+  const isServicesPage = window.location.pathname.replace(/\/+$/, '') === '/services';
   useEffect(()=>{document.documentElement.dataset.theme=theme;try{window.localStorage.setItem('raghunath-portfolio-theme',theme)}catch{/* local storage is optional */}},[theme]);
   useEffect(()=>{const update=()=>{const max=document.documentElement.scrollHeight-window.innerHeight;setProgress(max>0?window.scrollY/max*100:0)};update();window.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);return()=>{window.removeEventListener('scroll',update);window.removeEventListener('resize',update)}},[]);
   return (
@@ -50,16 +51,21 @@ function App() {
       <ScrollProgress progress={progress}/><AmbientBackground/><CustomCursor/>
       <Header theme={theme} onToggleTheme={()=>setTheme(v=>v==='dark'?'light':'dark')}/>
       <main id="main">
-        <Hero />
-        <About />
-        <Experience />
-        <Projects />
-        <Achievements />
-        <Skills />
-        <Education />
-        <Certifications />
-        <Services />
-        <Contact />
+        {isServicesPage ? (
+          <Services />
+        ) : (
+          <>
+            <Hero />
+            <About />
+            <Experience />
+            <Projects />
+            <Achievements />
+            <Skills />
+            <Education />
+            <Certifications />
+            <Contact />
+          </>
+        )}
       </main>
       <Footer />
       </div>
@@ -159,6 +165,7 @@ function ContactForm() {
 }
 function Header({theme,onToggleTheme}:{theme:'dark'|'light';onToggleTheme:()=>void}) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const isServicesPage = window.location.pathname.replace(/\/+$/, '') === '/services';
 
   return (
     <header className="site-header sticky top-0 z-50">
@@ -166,7 +173,7 @@ function Header({theme,onToggleTheme}:{theme:'dark'|'light';onToggleTheme:()=>vo
         aria-label="Main navigation"
         className="container mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8"
       >
-        <a className="brand-mark" href="#home" aria-label="Raghunath Jillella, home">
+        <a className="brand-mark" href="/" aria-label="Raghunath Jillella, home">
           <span className="brand-monogram">RJ</span>
           <span className="hidden text-sm font-semibold tracking-wide sm:inline">
             Raghunath Jillella
@@ -176,7 +183,7 @@ function Header({theme,onToggleTheme}:{theme:'dark'|'light';onToggleTheme:()=>vo
         <ul className="hidden items-center gap-7 lg:flex">
           {navigation.map((item) => (
             <li key={item.href}>
-              <a className="nav-link" href={item.href}>
+              <a className="nav-link" href={isServicesPage && item.href.startsWith('#') ? `/${item.href}` : item.href}>
                 {item.label}
               </a>
             </li>
@@ -185,7 +192,7 @@ function Header({theme,onToggleTheme}:{theme:'dark'|'light';onToggleTheme:()=>vo
 
         <div className="header-actions">
           <button className="theme-toggle" onClick={onToggleTheme} type="button" aria-label={'Switch to '+(theme==='dark'?'light':'dark')+' theme'}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}</button>
-          <a className="header-contact hidden lg:inline-flex" href="#contact">Let&apos;s talk <ArrowUpRight aria-hidden="true" size={15}/></a>
+          <a className="header-contact hidden lg:inline-flex" href="/#contact">Let&apos;s talk <ArrowUpRight aria-hidden="true" size={15}/></a>
         </div>
 
         <button
@@ -210,7 +217,7 @@ function Header({theme,onToggleTheme}:{theme:'dark'|'light';onToggleTheme:()=>vo
             <li key={item.href}>
               <a
                 className="mobile-nav-link"
-                href={item.href}
+                href={isServicesPage && item.href.startsWith('#') ? `/${item.href}` : item.href}
                 onClick={() => setMenuOpen(false)}
               >
                 {item.label}
@@ -1048,13 +1055,13 @@ function Services() {
               <h3>{service.title}</h3>
               <p>{service.description}</p>
               <ul>{service.points.map((point) => <li key={point}>{point}</li>)}</ul>
-              <a className="text-link" href="#contact">Discuss a project <ArrowUpRight aria-hidden="true" size={15} /></a>
+              <a className="text-link" href="/#contact">Discuss a project <ArrowUpRight aria-hidden="true" size={15} /></a>
             </Reveal>
           ))}
         </div>
         <div className="services-cta">
           <p>Have a project in mind? Share what you need and I’ll get back to you.</p>
-          <a className="button button-primary" href="#contact">Start a project <ArrowUpRight aria-hidden="true" size={16} /></a>
+          <a className="button button-primary" href="/#contact">Start a project <ArrowUpRight aria-hidden="true" size={16} /></a>
         </div>
       </div>
     </section>
@@ -1120,7 +1127,7 @@ function Footer() {
           <span>Raghunath Jillella</span>
         </a>
         <p>© {new Date().getFullYear()} Raghunath Jillella</p>
-        <a className="back-to-top" href="#home">Back to top <ArrowUpRight aria-hidden="true" size={14}/></a>
+        <a className="back-to-top" href="/">Back to top <ArrowUpRight aria-hidden="true" size={14}/></a>
         <span className="footer-social-links"><a href="https://github.com/JILLELLARAGHUNATH" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><BrandIcon icon={siGithub} size={17} /></a><a href="https://www.linkedin.com/in/raghunath-jillella-a69555268/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><BrandIcon icon={siLinkedin} size={17} /></a></span>
       </div>
     </footer>
